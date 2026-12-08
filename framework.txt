@@ -1,0 +1,11 @@
+hk-mpf-analyzer/
+├── app.py                  # Streamlit 主程式（負責手機/電腦響應式介面與 Plotly 圖表）
+├── core/
+│   ├── calculator.py       # 純數學運算核心（複利推演、再平衡演算法、規則引擎）
+│   └── scraper.py          # (第二階段) 抓取積金局 MPFA 公開數據的腳本
+├── data/
+│   └── mpf_funds.csv       # (第二階段) 本地快取的基金收費與回報數據
+├── .github/
+│   └── workflows/
+│       └── update_data.yml # (第三階段) GitHub Actions 每月自動排程
+└── requirements.txt        # 依賴套件清單
