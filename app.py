@@ -1,88 +1,167 @@
 import streamlit as st
+import pandas as pd
 import plotly.graph_objects as go
-from core.calculator import simulate_mpf_growth, run_mpf_rule_engine
+import plotly.express as px
+from core.calculator import load_mpf_data, simulate_mpf_growth, calculate_rebalance
 
-# 1. 頁面基本設定（支援手機端寬度自適應）
-st.set_page_config(
-    page_title="HK MPF 強積金數據分析儀",
-    page_icon="📊",
-    layout="wide"
-)
+st.set_page_config(page_title="HK MPF 全港強積金數據分析儀", page_icon="📊", layout="wide")
 
-st.title("📊 香港 MPF 強積金分析儀（純數據版）")
-st.caption("毫秒級金融複利運算引擎 • 零 AI 延遲 • 貼合香港積金局規則")
+# 載入全港基金數據
+@st.cache_data
+def get_data():
+    return load_mpf_data()
 
-# 2. 側邊欄參數設定（貼合香港打工仔實際情況）
+df_funds = get_data()
+
+st.title("📊 香港 MPF 全港強積金分析儀（純數據引擎）")
+st.caption("覆蓋宏利、滙豐、永明、友邦、中銀保誠真實 FER 與回報數據 • 毫秒級運算")
+
+# 側邊欄：個人基本參數
 with st.sidebar:
-    st.header("⚙️ 你的 MPF 參數設定")
+    st.header("👤 1. 你的個人 MPF 概況")
     initial_bal = st.number_input("現有 MPF 總結餘 (HK$)", min_value=0, value=150000, step=10000)
-    monthly_pmt = st.number_input("每月總供款（僱主+僱員 HK$）", min_value=0, value=3000, step=500, help="月薪 $30,000 以上法定強制供款總額為 $3,000")
+    monthly_pmt = st.number_input("每月總供款（僱主+僱員 HK$）", min_value=0, value=3000, step=500)
     years = st.slider("距離退休投資年期（年）", min_value=5, max_value=40, value=25, step=1)
     
     st.divider()
-    st.subheader("📈 回報與收費假設")
-    gross_return = st.slider("預期年化總回報率（扣費前 %）", min_value=2.0, max_value=12.0, value=7.0, step=0.5)
-    fer_high = st.slider("對比基金 A：高收費主動基金 FER (%)", min_value=0.5, max_value=2.5, value=1.80, step=0.05)
-    fer_low = st.slider("對比基金 B：低收費/DIS 基準 FER (%)", min_value=0.1, max_value=1.5, value=0.95, step=0.05, help="香港預設投資策略(DIS)法定收費上限為 0.95%")
+    st.header("🏦 2. 選擇你目前持有的基金")
+    trustees = df_funds["受託人"].unique().tolist()
+    default_idx = trustees.index("宏利") if "宏利" in trustees else 0
+    selected_trustee = st.selectbox("你的受託人", trustees, index=default_idx)
+    
+    trustee_funds = df_funds[df_funds["受託人"] == selected_trustee]
+    selected_fund_name = st.selectbox("選擇你的成分基金", trustee_funds["基金名稱"].tolist())
+    
+    # 獲取所選基金的真實數據
+    my_fund = trustee_funds[trustee_funds["基金名稱"] == selected_fund_name].iloc[0]
+    st.info(f"**基金類別**：{my_fund['基金類別']}\n\n**真實收費 (FER)**：{my_fund['FER(%)']}%\n\n**5年年率化回報**：{my_fund['5年年率化回報(%)']}%")
 
-# 3. 執行核心計算
-df = simulate_mpf_growth(initial_bal, monthly_pmt, gross_return, fer_high, fer_low, years)
-final_row = df.iloc[-1]
-col_high_name = f"高收費基金 ({fer_high}%)"
-col_low_name = f"低收費基準 ({fer_low}%)"
-fee_loss = final_row["管理費蠶食差額"]
+# 建立三大功能分頁
+tab1, tab2, tab3 = st.tabs([
+    "⚔️ 1. 我的基金 vs 全港同類冠軍",
+    "🎯 2. 全港基金性價比散點圖",
+    "⚖️ 3. 資產配置一鍵再平衡"
+])
 
-# 4. 頂部關鍵指標卡片 (KPI Metrics)
-col1, col2, col3 = st.columns(3)
-col1.metric(f"{years} 年後低收費組合總值", f"HK${final_row[col_low_name]:,.0f}", f"本金: HK${final_row['累計投入本金']:,.0f}")
-col2.metric(f"{years} 年後高收費組合總值", f"HK${final_row[col_high_name]:,.0f}", f"-HK${fee_loss:,.0f} (被管理費吃掉)", delta_color="inverse")
-col3.metric("管理費最終蠶食比例", f"{(fee_loss / final_row[col_low_name] * 100):.1f}%", "佔總資產百分比", delta_color="off")
+# ================= 分頁 1：真實基金收費對決 =================
+with tab1:
+    st.subheader(f"⚔️ {selected_trustee}《{selected_fund_name}》收費損耗實測")
+    
+    # 自動找出同類別中 FER 最低的基金作為對比基準
+    same_cat_funds = df_funds[df_funds["基金類別"] == my_fund["基金類別"]].sort_values("FER(%)")
+    best_fer_fund = same_cat_funds.iloc[0]
+    
+    col_ctrl1, col_ctrl2 = st.columns(2)
+    with col_ctrl1:
+        compare_mode = st.radio(
+            "選擇對比對象：",
+            [f"同類最低收費：{best_fer_fund['受託人']} - {best_fer_fund['基金名稱']} ({best_fer_fund['FER(%)']}%)",
+             "香港 DIS 懶人基金法定上限 (0.95%)"],
+            horizontal=False
+        )
+    with col_ctrl2:
+        assumed_return = st.slider("假設市場年化總回報（扣費前 %）", 3.0, 12.0, 8.0, 0.5)
 
-# 5. 規則引擎診斷提示
-st.subheader("🔍 系統規則引擎診斷")
-alerts = run_mpf_rule_engine(fer_high, years, fee_loss)
-for alert in alerts:
-    if alert["level"] == "error":
-        st.error(alert["msg"])
-    elif alert["level"] == "warning":
-        st.warning(alert["msg"])
-    elif alert["level"] == "success":
-        st.success(alert["msg"])
+    if "DIS" in compare_mode:
+        target_name = "DIS 基準"
+        target_fer = 0.95
     else:
-        st.info(alert["msg"])
+        target_name = f"{best_fer_fund['受託人']}(同類最低)"
+        target_fer = float(best_fer_fund["FER(%)"])
 
-# 6. Plotly 互動式雙線對比圖
-st.subheader("📉 複利資產差距走勢圖")
-fig = go.Figure()
+    df_sim = simulate_mpf_growth(
+        initial_bal, monthly_pmt, assumed_return,
+        float(my_fund["FER(%)"]), target_fer, years,
+        name_a=my_fund["基金名稱"], name_b=target_name
+    )
+    
+    last_row = df_sim.iloc[-1]
+    col_a = f"{my_fund['基金名稱']} ({my_fund['FER(%)']}%)"
+    col_b = f"{target_name} ({target_fer}%)"
+    diff_val = last_row["資產差距"]
 
-fig.add_trace(go.Scatter(
-    x=df["年數"], y=df[col_low_name],
-    mode='lines', name=col_low_name,
-    line=dict(color='#00CC96', width=3)
-))
+    m1, m2, m3 = st.columns(3)
+    m1.metric(f"{years}年後《{my_fund['基金名稱']}》預計總值", f"HK${last_row[col_a]:,.0f}")
+    m2.metric(f"{years}年後《{target_name}》預計總值", f"HK${last_row[col_b]:,.0f}")
+    if diff_val > 0:
+        m3.metric("因管理費較高少賺了", f"-HK${diff_val:,.0f}", "建議考慮整合或轉移", delta_color="inverse")
+    else:
+        m3.metric("管理費優勢", f"+HK${abs(diff_val):,.0f}", "你已持有該類別最低收費基金！")
 
-fig.add_trace(go.Scatter(
-    x=df["年數"], y=df[col_high_name],
-    mode='lines', name=col_high_name,
-    fill='tonexty', fillcolor='rgba(239, 85, 59, 0.2)', # 用半透明紅色填充被吃掉的差額區域
-    line=dict(color='#EF553B', width=3)
-))
+    fig1 = go.Figure()
+    fig1.add_trace(go.Scatter(x=df_sim["年數"], y=df_sim[col_b], name=col_b, line=dict(color="#00CC96", width=3)))
+    fig1.add_trace(go.Scatter(x=df_sim["年數"], y=df_sim[col_a], name=col_a, fill='tonexty', fillcolor='rgba(239,85,59,0.2)', line=dict(color="#EF553B", width=3)))
+    fig1.add_trace(go.Scatter(x=df_sim["年數"], y=df_sim["累計投入本金"], name="累計投入本金", line=dict(color="#636EFA", dash="dash")))
+    fig1.update_layout(xaxis_title="年數", yaxis_title="資產總值 (HK$)", hovermode="x unified", legend=dict(orientation="h", y=1.1))
+    st.plotly_chart(fig1, use_container_width=True)
 
-fig.add_trace(go.Scatter(
-    x=df["年數"], y=df["累計投入本金"],
-    mode='lines', name='累計投入本金',
-    line=dict(color='#636EFA', width=2, dash='dash')
-))
+# ================= 分頁 2：全港基金性價比散點圖 =================
+with tab2:
+    st.subheader("🎯 全港主流受託人基金「回報 vs 收費」四象限透視")
+    
+    cat_filter = st.selectbox("篩選基金類別對比（建議只對比同一市場類別）：", ["全部類別"] + df_funds["基金類別"].unique().tolist(), index=1)
+    plot_df = df_funds if cat_filter == "全部類別" else df_funds[df_funds["基金類別"] == cat_filter]
+    
+    # 標記用戶當前選中的基金
+    plot_df = plot_df.copy()
+    plot_df["狀態"] = plot_df["基金名稱"].apply(lambda x: "⭐ 你目前選的基金" if x == selected_fund_name else "其他受託人基金")
 
-fig.update_layout(
-    xaxis_title="投資年數",
-    yaxis_title="預計資產總值 (HK$)",
-    hovermode="x unified",
-    legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
-    margin=dict(l=10, r=10, t=40, b=10)
-)
-st.plotly_chart(fig, use_container_width=True)
+    fig2 = px.scatter(
+        plot_df,
+        x="FER(%)",
+        y="5年年率化回報(%)",
+        color="受託人",
+        symbol="狀態",
+        size=[18 if s == "⭐ 你目前選的基金" else 10 for s in plot_df["狀態"]],
+        hover_data=["基金名稱", "基金類別", "風險級別"],
+        text="受託人"
+    )
+    
+    # 加入平均線劃分四象限
+    avg_fer = plot_df["FER(%)"].mean()
+    avg_ret = plot_df["5年年率化回報(%)"].mean()
+    fig2.add_vline(x=avg_fer, line_dash="dash", line_color="gray", annotation_text=f"平均收費 {avg_fer:.2f}%")
+    fig2.add_hline(y=avg_ret, line_dash="dash", line_color="gray", annotation_text=f"平均回報 {avg_ret:.2f}%")
+    fig2.update_traces(textposition='top center')
+    fig2.update_layout(height=500)
+    
+    st.info("💡 **看圖秘訣**：**左上角**（低收費 + 高回報）是性價比之王；**右下角**（高收費 + 低回報）是典型的「高收費雷區」。")
+    st.plotly_chart(fig2, use_container_width=True)
+    st.dataframe(plot_df.drop(columns=["狀態"]).sort_values("5年年率化回報(%)", ascending=False), use_container_width=True, hide_index=True)
 
-# 7. 可摺疊的詳細年度數據表
-with st.expander("📋 查看逐年詳細資產與收費損耗表"):
-    st.dataframe(df.drop(columns=["年數"]), use_container_width=True, hide_index=True)
+# ================= 分頁 3：一鍵再平衡計算器 =================
+with tab3:
+    st.subheader("⚖️ MPF 資產配置一鍵再平衡（Rebalance）計算器")
+    st.write("直接在下方表格修改你目前各隻基金的**現有金額**與你心目中的**目標比例**，系統自動計算買賣指令：")
+
+    # 預設給出用戶當前受託人的前3隻基金作為範例組合
+    default_portfolio = trustee_funds[["基金名稱", "基金類別"]].head(3).copy()
+    default_portfolio["現有金額(HK$)"] = [90000, 40000, 20000][:len(default_portfolio)]
+    default_portfolio["目標比例(%)"] = [60, 20, 20][:len(default_portfolio)]
+
+    edited_df = st.data_editor(
+        default_portfolio,
+        num_rows="dynamic",
+        use_container_width=True,
+        column_config={
+            "基金名稱": st.column_config.SelectboxColumn("基金名稱", options=trustee_funds["基金名稱"].tolist(), required=True),
+            "現有金額(HK$)": st.column_config.NumberColumn("現有金額 (HK$)", min_value=0, step=1000, required=True),
+            "目標比例(%)": st.column_config.NumberColumn("目標比例 (%)", min_value=0, max_value=100, step=5, required=True),
+        }
+    )
+
+    res_df, total_amt, total_pct = calculate_rebalance(edited_df)
+
+    c1, c2 = st.columns(2)
+    c1.metric("組合總資產", f"HK${total_amt:,.0f}")
+    if total_pct != 100:
+        c2.error(f"⚠️ 目標比例總和目前為 **{total_pct}%**，請調整至剛好 **100%**！")
+    else:
+        c2.success("✅ 目標比例總和剛好為 100%，下方已生成調倉指令：")
+
+    st.dataframe(
+        res_df[["基金名稱", "現有金額(HK$)", "現有比例(%)", "目標比例(%)", "目標金額(HK$)", "操作建議"]],
+        use_container_width=True,
+        hide_index=True
+    )
+
