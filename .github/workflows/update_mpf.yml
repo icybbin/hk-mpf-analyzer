@@ -1,0 +1,37 @@
+name: Auto Update HK MPF Data
+
+on:
+  schedule:
+    # 香港時間每月 1 號早上 08:00 (UTC 00:00) 自動執行
+    - cron: '0 0 1 * *'
+  workflow_dispatch: # 允許你在 GitHub 網頁上手動點按鈕隨時觸發更新
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # 賦予自動寫回 CSV 的權限
+
+    steps:
+      - name: 1. 檢出倉庫代碼
+        uses: actions/checkout@v4
+
+      - name: 2. 設定 Python 環境
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 3. 安裝爬蟲依賴套件
+        run: |
+          pip install pandas requests beautifulsoup4 lxml
+
+      - name: 4. 執行 MPFA 數據抓取腳本
+        run: |
+          python scraper.py
+
+      - name: 5. 自動提交並推送最新數據
+        run: |
+          git config --local user.email "github-actions[bot]@https://github.com"
+          git config --local user.name "github-actions[bot]"
+          git add data/mpf_funds.csv
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: 自動更新香港 MPF 基金數據" && git push)
