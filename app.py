@@ -57,7 +57,7 @@ st.html("""
 with st.sidebar:
     st.header("📂 0. 匯入積金局最新官方數據")
     uploaded_file = st.file_uploader(
-        "上傳積金局強積金基金平台 CSV / Excel",
+        "上傳積金局強積金基金平台最新CSV/Excel文件",
         type=["csv", "xlsx", "xls"],
         help="前往積金局強積金基金平台匯出全港基金列表後直接拖入此處，系統將自動覆蓋預設數據。"
     )
@@ -66,6 +66,7 @@ with st.sidebar:
     st.link_button(
         "🔗 前往積金局強積金基金平台",
         "https://mfp.mpfa.org.hk/tch/mpp_index.jsp",
+        type="primary",
         use_container_width=True
     )
     with st.expander("如何下載最新官方報表？", expanded=False):
