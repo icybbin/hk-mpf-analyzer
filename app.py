@@ -49,13 +49,15 @@ st.html("""
     [data-baseweb="tab-highlight"] {
         display: none !important;
     }
-        /* 所有帶邊框卡片容器：基礎過渡動畫 */
+        
+    /* 所有帶邊框卡片容器：基礎過渡動畫 */
     [data-testid="stVerticalBlockBorderWrapper"] {
         border-radius: 10px !important;
         border: 1px solid rgba(255, 255, 255, 0.14) !important;
         background-color: rgba(255, 255, 255, 0.02) !important;
         transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
     }
+    
     /* 鼠標懸停 (Hover) 時：邊框標亮 + 微幅上浮 + 柔和發光陰影 */
     [data-testid="stVerticalBlockBorderWrapper"]:hover {
         border-color: rgba(239, 85, 59, 0.7) !important;
