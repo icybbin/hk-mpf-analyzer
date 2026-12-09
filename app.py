@@ -692,7 +692,10 @@ with tab4:
 # ================= 分頁 5：實時環球市場概況與紀律提示 =================
 with tab5:
     st.subheader("🌡️ 實時環球市場概況與紀律檢視")
-    st.caption("結合公開基準指數之 52 週區間位置、200 天移動平均線及你距離 65 歲退休的年期，提供客觀投資紀律參考（非短線買賣訊號）。")
+        st.caption(
+        "結合公開基準指數之 52 週區間位置、200 天移動平均線及你距離 65 歲退休的年期，提供客觀投資紀律參考（非短線買賣訊號）。",
+        help="什麼是「52 週區間位置」？簡單來講，就是以過去一年（52週）大市的最高和最低點為尺，看今日處於哪個位置：0% 代表貼近一年最低位，100% 代表貼近一年最高位。"
+    )
 
     mkt_data = get_live_market_data()
     if not mkt_data:
@@ -721,33 +724,33 @@ with tab5:
                 bar_color = "#E76F51" if pct_val > 75 else ("#2A9D8F" if pct_val < 25 else "#457B9D")
                 
                 with g_cols[idx].container(border=True):
-                    fig_g = go.Figure(go.Indicator(
+                     fig_g = go.Figure(go.Indicator(
                         mode="gauge+number",
                         value=pct_val,
-                        number={"suffix": "%", "font": {"size": 26, "family": "Arial, sans-serif", "color": bar_color}},
-                        title={"text": f"{idx_name}（52週位置）", "font": {"size": 14, "family": "Arial, sans-serif"}},
+                        domain={"x": (0, 1), "y": (0, 1)},
+                        number={"suffix": "%", "font": {"size": 22, "family": "Arial, sans-serif", "color": bar_color}},
+                        title={"text": f"{idx_name}<br>（52週位置）", "font": {"size": 13, "family": "Arial, sans-serif"}},
                         gauge={
-                            "axis": {"range": list((0, 100)), "tickwidth": 1, "tickfont": {"size": 11}},
+                            "axis": {"range": (0, 100), "tickwidth": 1, "tickfont": {"size": 10}},
                             "bar": {"color": bar_color, "thickness": 0.72},
                             "bgcolor": "rgba(128, 128, 128, 0.08)",
                             "borderwidth": 0,
                             "steps": [
-                                {"range": list((0, 25)), "color": "rgba(42, 157, 143, 0.14)"},
-                                {"range": list((25, 75)), "color": "rgba(69, 123, 157, 0.08)"},
-                                {"range": list((75, 100)), "color": "rgba(231, 111, 81, 0.14)"}
+                                {"range": (0, 25), "color": "rgba(42, 157, 143, 0.14)"},
+                                {"range": (25, 75), "color": "rgba(69, 123, 157, 0.08)"},
+                                {"range": (75, 100), "color": "rgba(231, 111, 81, 0.14)"}
                             ],
                         }
-
                     ))
-                    # 加大頂部邊距 t=55，徹底防止標題文字與刻度 50 重疊
-                    fig_g.update_layout(height=215, margin=dict(l=20, r=20, t=55, b=15))
+                    fig_g.update_layout(height=210, margin=dict(l=15, r=15, t=58, b=10))
                     st.plotly_chart(fig_g, use_container_width=True)
+
 
         # 3. 過去 1 年收市走勢及 200 天移動平均線
         avail_charts = [k for k in ["環球股市 (MSCI 基準)", "美股 (標普500)", "港股 (恒生指數)"] if k in mkt_data and "history" in mkt_data[k]]
         if avail_charts:
             with st.container(border=True):
-                sel_chart = st.radio("📈 查看過去 52 週收市走勢及 200 天移動平均線：", avail_charts, horizontal=True)
+                sel_chart = st.radio(" 查看過去52週收市走勢及200天移動平均線：", avail_charts, horizontal=True)
                 hist_df = mkt_data[sel_chart]["history"].copy()
                 hist_df["200天移動平均線"] = hist_df["Close"].rolling(window=200, min_periods=20).mean()
 
@@ -764,18 +767,18 @@ with tab5:
         hsi_pct = mkt_data.get("港股 (恒生指數)", {}).get("percentile_1y", 50)
 
         with st.container(border=True):
-            st.markdown("##### 🧭 系統客觀紀律提示（結合你距離 65 歲退休年期計算）")
+            st.markdown("#####  系統客觀紀律提示（結合你距離 65 歲退休年期計算）")
             if vix_val >= 28:
                 if years <= 5:
-                    st.warning(f"🛡️ **臨近退休波幅提示**：環球波幅指數 (VIX = {vix_val}) 偏高，而你距離 65 歲僅餘 **{years} 年**。建議檢視高風險股票比重，避免臨近提取前承受過大回撤。")
+                    st.warning(f" **臨近退休波幅提示**：環球波幅指數 (VIX = {vix_val}) 偏高，而你距離 65 歲僅餘 **{years} 年**。建議檢視高風險股票比重，避免臨近提取前承受過大回撤。")
                 else:
-                    st.info(f"🧭 **長線紀律提示**：環球波幅指數 (VIX = {vix_val}) 升溫，但你仍有 **{years} 年** 長線滾存期。MPF 基金轉換需時數日且無即時報價，切忌因短期波動恐慌轉換；每月新供款可繼續發揮平均成本法優勢。")
+                    st.info(f" **長線紀律提示**：環球波幅指數 (VIX = {vix_val}) 升溫，但你仍有 **{years} 年** 長線滾存期。MPF 基金轉換需時數日且無即時報價，切忌因短期波動恐慌轉換；每月新供款可繼續發揮平均成本法優勢。")
             elif max(acwi_pct, sp_pct, hsi_pct) >= 85:
-                st.info("📈 **高位重整檢視提示**：有主要市場指數處於 52 週 **85% 以上相對高位**。若股票基金因大漲導致實際比重超出目標 5% 以上，可前往「強積金組合一鍵重整」鎖定部分利潤。")
+                st.info(" **高位重整檢視提示**：有主要市場指數處於 52 週 **85% 以上相對高位**。若股票基金因大漲導致實際比重超出目標 5% 以上，可前往「強積金組合一鍵重整」鎖定部分利潤。")
             elif min(acwi_pct, sp_pct, hsi_pct) <= 15:
-                st.info("❄️ **低位區間客觀提示**：有主要市場指數目前處於 52 週 **15% 以下的相對低位區間**。長線供款人宜避免在低位盲目將股票基金轉為保守基金「鎖死虧損」，每月定額供款在低位反而能吸納更多基金單位。")
+                st.info(" **低位區間客觀提示**：有主要市場指數目前處於 52 週 **15% 以下的相對低位區間**。長線供款人宜避免在低位盲目將股票基金轉為保守基金「鎖死虧損」，每月定額供款在低位反而能吸納更多基金單位。")
             else:
-                st.success("✅ **市場狀態平穩**：目前主要市場波幅處於常態區間，建議維持既定投資紀律，每半年定期檢視一次組合比重偏離度即可。")
+                st.success(" **市場狀態平穩**：目前主要市場波幅處於常態區間，建議維持既定投資紀律，每半年定期檢視一次組合比重偏離度即可。")
 
             st.markdown("""
 
