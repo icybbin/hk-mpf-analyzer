@@ -128,13 +128,13 @@ with st.sidebar:
 if uploaded_file is not None:
     try:
         df_funds = parse_uploaded_mpfa_file(uploaded_file)
-        st.success(f"🟢 **已載入官方最新全量數據**：共 **{len(df_funds)}** 隻註冊成分基金（涵蓋 {df_funds['受託人'].nunique()} 間受託人）")
+        st.success(f"🟢 **已成功載入官方最新全量數據**：共 **{len(df_funds)}** 隻註冊成分基金（涵蓋 {df_funds['受託人'].nunique()} 間受託人）")
     except Exception as e:
         st.error(f"❌ 檔案解析失敗：{e}")
         df_funds = load_mpf_data()
 else:
     df_funds = load_mpf_data()
-    st.info(f"📘 **已載入預設全港註冊基金庫**（共 **{len(df_funds)}** 隻基金，涵蓋 {df_funds['受託人'].nunique()} 間受託人）。如需更新最新季度報表，可隨時在左側上傳積金局匯出的 CSV/Excel")
+    st.info(f" **已載入預設全港註冊基金庫**（共 **{len(df_funds)}** 隻基金，涵蓋 {df_funds['受託人'].nunique()} 間受託人）。如需更新最新季度報表，可隨時在左側上傳積金局匯出的 CSV/Excel")
 
 # 側邊欄：個人基本參數（接續原本的 sidebar 內容）
 with st.sidebar:
