@@ -14,7 +14,7 @@ st.html("""
     @media (min-width: 769px) {
         /* 1. 調整電腦版主標題大小與上下間距 */
         h1 {
-            font-size: 2.2rem !important;
+            font-size: 2.6rem !important;
             padding-bottom: 0.5rem !important;
         }
         /* 2. 調整電腦版頁面左右留白與頂部高度 */
