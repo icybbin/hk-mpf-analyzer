@@ -2,23 +2,38 @@ import streamlit as st
 import pandas as pd
 import plotly.graph_objects as go
 import plotly.express as px
-from core.calculator import load_mpf_data, simulate_mpf_growth, calculate_rebalance
+from core.calculator import load_mpf_data, simulate_mpf_growth, calculate_rebalance, parse_uploaded_mpfa_file
 
 st.set_page_config(page_title="HK MPF 全港強積金數據分析儀", page_icon="📊", layout="wide")
 
-# 載入全港基金數據
-@st.cache_data
-def get_data():
-    return load_mpf_data()
-
-df_funds = get_data()
-
 st.title("📊 香港 MPF 全港強積金分析儀（純數據引擎）")
-st.caption("覆蓋宏利、滙豐、永明、友邦、中銀保誠真實 FER 與回報數據 • 毫秒級運算")
 
-# 側邊欄：個人基本參數
+# 側邊欄最上方：官方真實數據導入區
 with st.sidebar:
+    st.header("📂 0. 匯入積金局最新官方數據")
+    uploaded_file = st.file_uploader(
+        "上傳積金局強積金基金平台 CSV / Excel",
+        type=["csv", "xlsx", "xls"],
+        help="前往積金局強積金基金平台 (mfp.mpfa.org.hk) 匯出全港基金列表後直接拖入此處，系統將自動覆蓋預設數據。"
+    )
+
+# 決定數據來源（優先使用用戶上傳的官方最新檔案）
+if uploaded_file is not None:
+    try:
+        df_funds = parse_uploaded_mpfa_file(uploaded_file)
+        st.success(f"🟢 **已載入官方最新全量數據**：共 **{len(df_funds)}** 隻註冊成分基金（涵蓋 {df_funds['受託人'].nunique()} 間受託人）")
+    except Exception as e:
+        st.error(f"❌ 檔案解析失敗：{e}")
+        df_funds = load_mpf_data()
+else:
+    df_funds = load_mpf_data()
+    st.warning(f"🟡 **當前使用內建基準樣本數據**（共 {len(df_funds)} 隻代表性基金）。如需分析全港 380+ 隻最新基金，請在左側上傳從積金局官網匯出的 CSV/Excel。")
+
+# 側邊欄：個人基本參數（接續原本的 sidebar 內容）
+with st.sidebar:
+    st.divider()
     st.header("👤 1. 你的個人 MPF 概況")
+
     initial_bal = st.number_input("現有 MPF 總結餘 (HK$)", min_value=0, value=150000, step=10000)
     monthly_pmt = st.number_input("每月總供款（僱主+僱員 HK$）", min_value=0, value=3000, step=500)
     years = st.slider("距離退休投資年期（年）", min_value=5, max_value=40, value=25, step=1)
