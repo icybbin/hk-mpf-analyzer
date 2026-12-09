@@ -103,12 +103,12 @@ with st.sidebar:
         help="僱主與僱員各供有關入息的5%；月入HK$30,000或以上，雙方各自上限為HK$1,500（合共每月HK$3,000）。"
     )
     current_age = st.slider(
-        "你目前的年齡（歲）",
+        "你目前的年齡",
         min_value=18, max_value=64, value=30, step=1,
         help="根據香港強積金法例，一般須年滿65歲才可提取強積金。系統會自動以「65 歲 - 目前年齡」計算剩餘滾存年期。"
     )
     years = 65 - current_age
-    st.caption(f"距離 65 歲法定提取年齡還有 **{years} 年** 複利滾存期")
+    st.caption(f"（距離65歲法定提取年齡還有**{years}年**複利滾存期）")
 
     
     st.divider()
