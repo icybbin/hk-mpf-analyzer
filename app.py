@@ -351,8 +351,8 @@ with tab3:
     portfolio_base = trustee_funds[trustee_funds["基金名稱"].isin(selected_portfolio_funds)][["基金名稱", "基金類別", "FER(%)"]].copy()
         
         # 確保表格順序與用戶在多選框點選的順序一致（第一隻即為用戶最先選的核心基金）
-        portfolio_base["排序"] = portfolio_base["基金名稱"].apply(lambda x: selected_portfolio_funds.index(x))
-        portfolio_base = portfolio_base.sort_values("排序").drop(columns=["排序"]).reset_index(drop=True)
+    portfolio_base["排序"] = portfolio_base["基金名稱"].apply(lambda x: selected_portfolio_funds.index(x))
+    portfolio_base = portfolio_base.sort_values("排序").drop(columns=["排序"]).reset_index(drop=True)
         
         n_funds = len(portfolio_base)
         default_amts = [30000] + [10000] * (n_funds - 1) if n_funds > 1 else [initial_bal]
