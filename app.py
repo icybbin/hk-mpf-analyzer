@@ -181,7 +181,7 @@ with tab1:
         col_b = f"{target_name} ({target_fer}%)"
     else:
         # 專業金融細節：積金局公布的歷年回報已是「扣費後淨回報」，因此將 fer 傳入 0 避免重複扣費
-        st.caption(f"📊 **真實歷史淨回報對比**：你的基金過去 5 年年率化淨回報為 **{my_hist_ret}%** vs 對手為 **{target_hist_ret}%**（官方數據已扣除各自管理費）")
+        st.caption(f"**真實歷史淨回報對比**：你的基金過去5年的年率化淨回報為 **{my_hist_ret}%** vs 對比對象為 **{target_hist_ret}%**（官方數據已扣除各自管理費）")
         df_sim = simulate_mpf_growth(
             initial_bal, monthly_pmt, annual_gross_return=0.0,
             fer_a=-my_hist_ret, fer_b=-target_hist_ret, years=years,
