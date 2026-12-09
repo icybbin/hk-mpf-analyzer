@@ -2,7 +2,11 @@ import streamlit as st
 import pandas as pd
 import plotly.graph_objects as go
 import plotly.express as px
-from core.calculator import load_mpf_data, simulate_mpf_growth, calculate_rebalance, parse_uploaded_mpfa_file
+from core.calculator import load_mpf_data, simulate_mpf_growth, calculate_rebalance, parse_uploaded_mpfa_file, fetch_market_thermometer
+
+@st.cache_data(ttl=3600)
+def get_live_market_data():
+    return fetch_market_thermometer()
 
 st.set_page_config(page_title="HK MPF 全港強積金數據分析儀", page_icon="📊", layout="wide")
 
