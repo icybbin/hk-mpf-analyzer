@@ -8,6 +8,48 @@ st.set_page_config(page_title="HK MPF 全港強積金數據分析儀", page_icon
 
 st.title("📊 香港強積金表現及組合分析")
 
+# 注入立體半框頁籤 (Folder Tabs) CSS 樣式
+st.markdown("""
+<style>
+    /* 分頁列整體底部邊框線 */
+    div[data-testid="stTabs"] > div:first-child {
+        gap: 6px;
+        border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+        padding-bottom: 0px;
+    }
+    /* 未選中的分頁：半框圓角設計 + 微灰底色 */
+    div[data-testid="stTabs"] button[role="tab"] {
+        background-color: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-bottom: none;
+        border-radius: 8px 8px 0px 0px;
+        padding: 10px 20px;
+        font-size: 16px;
+        font-weight: 500;
+        color: #cccccc;
+        transition: all 0.2s ease;
+    }
+    /* 滑鼠懸停效果 */
+    div[data-testid="stTabs"] button[role="tab"]:hover {
+        background-color: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+    }
+    /* 當前選中的分頁：高亮半框 + 醒目頂部強調線 */
+    div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {
+        background-color: rgba(239, 85, 59, 0.18);
+        border: 1px solid rgba(239, 85, 59, 0.6);
+        border-top: 3px solid #EF553B;
+        border-bottom: none;
+        color: #ffffff;
+        font-weight: 700;
+    }
+    /* 隱藏 Streamlit 預設的底部滑動細紅線 */
+    div[data-testid="stTabs"] div[data-baseweb="tab-highlight"] {
+        display: none;
+    }
+</style>
+""", unsafe_allow_html=True)
+
 # 側邊欄最上方：官方真實數據導入區
 with st.sidebar:
     st.header("📂 0. 匯入積金局最新官方數據")
