@@ -317,6 +317,8 @@ with tab2:
 with tab3:
     st.subheader("強積金組合一鍵重整計算器")
     st.caption("💡 **什麼是強積金重整？**   當某隻基金大漲導致佔比過高時，透過「建議轉出（減持）漲多的基金 ➔ 建議轉入（增持）落後的基金」，自動實現高賣低買並控制風險")
+
+    st.markdown("<div style='height: 14px;'></div>", unsafe_allow_html=True)
     
     # 1. 新增多選下拉框，讓用戶自由挑選受託人旗下的成分基金
     all_trustee_funds = trustee_funds["基金名稱"].tolist()
@@ -329,19 +331,23 @@ with tab3:
         help="可同時選擇多隻成分基金，下方表格會自動帶出對應的基金類別與開支比率"
     )
 
+    st.markdown("<div style='height: 16px;'></div>", unsafe_allow_html=True)
+    
     if not selected_portfolio_funds:
         st.warning("請在上方下拉框至少選擇一隻成分基金以開始計算。")
     else:
-        st.write("2. 請在下方表格輸入各隻基金的**現有結餘 (HK$)** 與**目標比重 (%)**：")
+        st.write("2. 設定目標比重及輸入現有結餘：**")
         
                 # 新增：參考配置範本選擇器（協助新手快速設定目標比重）
         preset_strategy = st.radio(
             "💡 參考配置策略範本（可一鍵自動分配目標比重，亦可在下方表格手動微調）：",
-            ["自訂平均分配", "進取型（首隻 80% / 其餘均分 20%｜適合 35 歲以下）", "均衡型（首隻 60% / 其餘均分 40%｜適合 35-50 歲）", "穩健型（首隻 30% / 其餘均分 70%｜適合 50 歲以上）"],
+            ["自訂平均分配", "進取型", "均衡型", "穩健型"],
             horizontal=True,
-            help="一般理財原則：距離 65 歲退休年期愈長，承受波動能力愈高，股票型基金比重可較高；臨近退休則應逐步提高債券或保守基金比重以鎖定回報。"
+            help="進取型（首隻80%/其餘均分20%｜適合35歲以下）", "均衡型（首隻60%/其餘均分40%｜適合35-50歲）", "穩健型（首隻30%/其餘均分70%｜適合50歲以上）。 一般理財原則：距離65歲退休年期愈長，承受波動能力愈高，股票型基金比重可較高；臨近退休則應逐步提高債券或保守基金比重以鎖定回報。"
         )
-
+    
+    st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
+    
         portfolio_base = trustee_funds[trustee_funds["基金名稱"].isin(selected_portfolio_funds)][["基金名稱", "基金類別", "FER(%)"]].copy()
         
         # 確保表格順序與用戶在多選框點選的順序一致（第一隻即為用戶最先選的核心基金）
