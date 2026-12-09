@@ -540,7 +540,7 @@ with tab5:
     </style>
     """)
 
-    col_edu1, col_edu2 = st.columns(2, gap="medium")
+        col_edu1, col_edu2 = st.columns(2, gap="medium")
     with col_edu1:
         st.html("""
         <div class="mpf-card">
@@ -559,7 +559,29 @@ with tab5:
             <div class="mpf-card-body">
                 <ul>
                     <li><b>法例上限</b>：積金局規定所有受託人必須提供DIS，總收費上限為 <b>0.95%</b>（管理費0.75% + 實付開支0.2%）。</li>
-                    <li><b>自動降風險</b>：50歲前100%投資於「核心累積基金」（約60%股/40%債）；50歲起每年自動調高「65歲後基金」比例以鎖定回報。</li>
+                    <li><b>自動降風險</b>：50 歲前100%投資於「核心累積基金」（約60%股/40%債）；50歲起每年自動調高「65歲後基金」比例以鎖定回報。</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="mpf-card">
+            <div class="mpf-card-title">(3) 數據表裡的「風險級別 (1至7級)」怎麼看？</div>
+            <div class="mpf-card-body">
+                <ul>
+                    <li><b>波動率指標</b>：積金局規定所有基金按過去 3 年價格波幅劃分為 <b>1級（最低風險）至7級（最高風險）</b>。</li>
+                    <li><b>常見分佈</b>：保守基金通常約1級；環球債券約3級；DIS核心累積基金為4級；北美或港股基金多為6級。</li>
+                    <li><b>注意</b>：級別只反映價格波動幅度，高風險不等於保證高回報。</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="mpf-card">
+            <div class="mpf-card-title">(4) 五大主流MPF基金類別特性速覽</div>
+            <div class="mpf-card-body">
+                <ul>
+                    <li><b>股票基金</b>：長線潛在回報最高但波幅大，適合距離65歲退休仍有10年以上的人士。</li>
+                    <li><b>混合資產基金</b>：同時持有股票與債券（如80/20或60/40），自動分散單一市場風險。</li>
+                    <li><b>債券及保守基金</b>：波幅極低、側重保本與抗通脹，適合臨近退休人士鎖定累積結餘。</li>
                 </ul>
             </div>
         </div>
@@ -568,7 +590,7 @@ with tab5:
     with col_edu2:
         st.html("""
         <div class="mpf-card">
-            <div class="mpf-card-title">(3) 發現受託人收費太貴，可以隨時轉走嗎？</div>
+            <div class="mpf-card-title">(5) 發現受託人收費太貴，可以隨時轉走嗎？</div>
             <div class="mpf-card-body">
                 <ul>
                     <li><b>MPF 半自由行（僱員自選安排）</b>：每年可將現職戶口中<b>「僱員強制性供款」</b>結餘一筆過轉至其他受託人（限一次）；<b>僱主供款</b>在職期間不可轉走。</li>
@@ -579,16 +601,37 @@ with tab5:
         </div>
 
         <div class="mpf-card">
-            <div class="mpf-card-title">(4) 供款上限與提取年齡速查</div>
+            <div class="mpf-card-title">(6) 忘記舊公司MPF放在哪？如何一鍵整合？</div>
             <div class="mpf-card-body">
                 <ul>
-                    <li><b>強制性供款</b>：僱主與僱員各供入息 <b>5%</b>；月入HK$30,000或以上，雙方各自上限為 <b>HK$1,500</b>（合共每月HK$3,000）。</li>
-                    <li><b>可扣稅自願性供款 (TVC)</b>：每年最高 <b>HK$60,000</b> 免稅額（與合資格延期年金共享）。</li>
+                    <li><b>積金易平台 (eMPF)</b>：現已全面運作，登入「積金易」手機App即可一站式查閱名下所有受託人的強積金帳戶與結餘。</li>
+                    <li><b>整合好處</b>：把散落多間受託人的「個人帳戶」合併至單一低收費受託人，方便管理之餘亦更容易計算整體組合比重。</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="mpf-card">
+            <div class="mpf-card-title">(7) 什麼時候應該做「組合重整 (Rebalance)」？</div>
+            <div class="mpf-card-body">
+                <ul>
+                    <li><b>定期檢視法</b>：建議<b>每半年或每年</b>檢視一次（切忌每日頻繁短炒，因基金轉換通常需時數個工作天且無即時報價）。</li>
+                    <li><b>偏離觸發法</b>：當某隻基金因大漲或大跌導致實際比重偏離目標超過<b>5%–10%</b>時，即可使用本工具第3分頁計算轉換指示。</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="mpf-card">
+            <div class="mpf-card-title">(8) 供款上限、扣稅優惠與提取年齡速查</div>
+            <div class="mpf-card-body">
+                <ul>
+                    <li><b>強制性供款</b>：僱主與僱員各供入息 <b>5%</b>；月入HK$30,000或以上，雙方各自上限為 <b>HK$1,500</b>（合共每月 HK$3,000）。</li>
+                    <li><b>可扣稅自願性供款 (TVC)</b>：每年最高 <b>HK$60,000</b> 薪俸稅扣稅額（與合資格延期年金共享上限）。</li>
                     <li><b>提取年齡</b>：一般須年滿 <b>65歲</b>（年滿60歲並聲明永久終止受僱亦可申請提早提取）。</li>
                 </ul>
             </div>
         </div>
         """)
+
 
 
 
