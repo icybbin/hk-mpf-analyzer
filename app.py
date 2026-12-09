@@ -196,12 +196,13 @@ with st.sidebar:
     st.info(f"**基金類別**：{my_fund['基金類別']}\n\n**真實收費 (FER)**：{my_fund['FER(%)']}%\n\n**5年年率化回報**：{my_fund['5年年率化回報(%)']}%")
 
 # 建立三大功能分頁
-tab1, tab2, tab3, tab4, tab5 = st.tabs([
+tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
     " 1. 我的基金 vs 全港同類基金",
     " 2. 全港基金性價比對比",
     " 3. 強積金組合一鍵重整",
     " 4. 各受託人客觀數據概覽",
-    " 5. MPF指引與操作指南"
+    " 5. 實時環球市場概況",
+    " 6. MPF指引與操作指南"
 ])
 
 # ================= 分頁 1：真實基金收費對決 =================
@@ -684,8 +685,57 @@ with tab4:
         use_container_width=True, hide_index=True
     )
 
-# ================= 分頁 5：MPF 實戰百科與操作指南 =================
+# ================= 分頁 5：實時環球市場溫度與紀律提示 =================
 with tab5:
+    st.subheader("實時環球市場概況")
+    st.caption("結合公開基準指數波幅與你距離65歲退休的剩餘年期，提供客觀投資紀律參考（注：非短線買賣訊號）。")
+
+    mkt_data = get_live_market_data()
+    if not mkt_data:
+        st.warning("⚠️ 暫時未能連接外部市場數據源，請稍後重新整理頁面再試。")
+    else:
+        m_cols = st.columns(len(mkt_data))
+        for idx, (m_name, info) in enumerate(mkt_data.items()):
+            with m_cols[idx].container(border=True):
+                if "VIX" in m_name:
+                    vix_status = "平穩低波幅" if info["price"] < 20 else ("波幅升溫" if info["price"] < 30 else "劇烈波動警戒")
+                    st.metric(
+                        m_name,
+                        f"{info['price']}",
+                        f"{info['chg_pct']:+.2f}%｜{vix_status}",
+                        delta_color="inverse",
+                        help="VIX 反映市場對未來30日波幅的預期：低於20代表市場平穩；高於30代表市場恐慌劇烈波動。"
+                    )
+                else:
+                    trend_str = "高於200天線" if info["above_ma200"] else "低於200天線"
+                    st.metric(
+                        m_name,
+                        f"{info['price']:,.0f}",
+                        f"{info['chg_pct']:+.2f}%｜過去1年 {info['percentile_1y']}% 水位 ({trend_str})",
+                        help="「過去1年水位」0% 代表處於近一年最低點，100% 代表處於近一年最高點；200 天均線為長線牛熊參考分界線。"
+                    )
+
+        st.markdown("<div style='height: 16px;'></div>", unsafe_allow_html=True)
+
+        # 確定性規則引擎：結合「市場波幅/水位」與「用戶距離 65 歲退休年期」生成客觀紀律提醒
+        vix_val = mkt_data.get("環球波幅 (VIX)", {}).get("price", 15)
+        sp_pct = mkt_data.get("美股 (標普500)", {}).get("percentile_1y", 50)
+        hsi_pct = mkt_data.get("港股 (恒生指數)", {}).get("percentile_1y", 50)
+
+        with st.container(border=True):
+            st.markdown("##### 系統客觀紀律提示（結合你距離65歲退休年期計算）")
+            if vix_val >= 28:
+                if years <= 5:
+                    st.warning(f" **臨近退休波幅提示**：環球波幅指數 (VIX = {vix_val}) 處於偏高水平，而你距離65歲退休僅餘 **{years} 年**。建議前往「組合一鍵重整」檢視高風險股票基金比重是否超出承受能力，避免臨近提取前承受過大淨值回撤。")
+                else:
+                    st.info(f" **長線紀律提示**：環球波幅指數 (VIX = {vix_val}) 顯著升溫，但你距離65歲仍有 **{years} 年** 長線滾存期。強積金基金轉換需時數個工作天且無即時報價，切忌因短期市場恐慌頻繁轉換；每月新供款在低位反而能吸納更多基金單位（平均成本法）。")
+            elif sp_pct >= 85 or hsi_pct >= 85:
+                st.info(" **高位再平衡檢視提示**：主要股票指數目前處於過去一年 **85% 以上的相對高位**。若你持有的股票型基金因大漲導致實際佔比超出原定目標 5% 以上，可前往「組合一鍵重整」計算高賣低買比例以鎖定部分利潤。")
+            else:
+                st.success(" **市場狀態平穩**：目前主要市場波幅處於常態區間，建議維持既定投資紀律，每半年定期檢視一次組合比重偏離度即可。")
+
+# ================= 分頁 6：MPF 實戰百科與操作指南 =================
+with tab6:
     st.markdown("#### 香港強積金 (MPF) 指引與操作指南——看懂數據背後的規則")
     st.caption("整理自香港積金局(MPFA)公開指引，助你更好地了解如何管理個人強積金戶口。")
 
@@ -824,9 +874,6 @@ with tab5:
             </div>
         </div>
         """)
-
-
-
 
 # 網頁最底部：標準合規免責聲明
 st.divider()
