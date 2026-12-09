@@ -104,3 +104,74 @@ def calculate_rebalance(portfolio_df: pd.DataFrame) -> tuple[pd.DataFrame, float
 
     df["操作建議"] = df["調整金額(HK$)"].apply(get_action)
     return df, total_amount, total_target_pct
+
+def parse_uploaded_mpfa_file(uploaded_file) -> pd.DataFrame:
+    """
+    智慧解析香港積金局(MPFA)強積金基金平台匯出的 CSV 或 Excel 檔案
+    自動匹配欄位名稱並清洗百分比與無效數值
+    """
+    filename = uploaded_file.name.lower()
+    if filename.endswith(".csv"):
+        # 嘗試常見編碼讀取
+        try:
+            raw_df = pd.read_csv(uploaded_file, encoding="utf-8-sig")
+        except UnicodeDecodeError:
+            uploaded_file.seek(0)
+            raw_df = pd.read_csv(uploaded_file, encoding="big5", errors="ignore")
+    else:
+        raw_df = pd.read_excel(uploaded_file)
+
+    # 清理欄位名稱前後空白與換行符號
+    raw_df.columns = [str(c).replace("\n", "").strip() for c in raw_df.columns]
+
+    # 關鍵字自動映射目標標準欄位
+    col_mapping = {}
+    for col in raw_df.columns:
+        if "受託人" in col or "Trustee" in col:
+            col_mapping[col] = "受託人"
+        elif "計劃" in col or "Scheme" in col:
+            col_mapping[col] = "計劃名稱"
+        elif ("基金名稱" in col or "成分基金" in col or "Constituent Fund" in col) and "類別" not in col:
+            col_mapping[col] = "基金名稱"
+        elif "類別" in col or "Type" in col or "Category" in col:
+            col_mapping[col] = "基金類別"
+        elif "開支比率" in col or "FER" in col:
+            col_mapping[col] = "FER(%)"
+        elif ("5年" in col or "5-Year" in col or "五年" in col) and ("回報" in col or "Return" in col):
+            col_mapping[col] = "5年年率化回報(%)"
+        elif "風險" in col or "Risk" in col:
+            col_mapping[col] = "風險級別"
+
+    df = raw_df.rename(columns=col_mapping)
+
+    # 確保必要欄位存在
+    required_cols = ["受託人", "基金名稱", "FER(%)"]
+    missing = [c for c in required_cols if c not in df.columns]
+    if missing:
+        raise ValueError(f"無法在檔案中找到必要欄位：{missing}。請確認上傳的是積金局基金平台匯出的原始報表。")
+
+    # 補齊選填欄位
+    if "計劃名稱" not in df.columns:
+        df["計劃名稱"] = df["受託人"] + "強積金計劃"
+    if "基金類別" not in df.columns:
+        df["基金類別"] = "未分類"
+    if "5年年率化回報(%)" not in df.columns:
+        df["5年年率化回報(%)"] = 0.0
+    if "風險級別" not in df.columns:
+        df["風險級別"] = 4
+
+    # 數值清洗：去除 '%' 符號並將 'n/a' 或 '-' 轉為 NaN
+    for num_col in ["FER(%)", "5年年率化回報(%)"]:
+        df[num_col] = (
+            df[num_col]
+            .astype(str)
+            .str.replace("%", "", regex=False)
+            .str.strip()
+        )
+        df[num_col] = pd.to_numeric(df[num_col], errors="coerce")
+
+    # 過濾掉沒有 FER 數據的無效列
+    df = df.dropna(subset=["受託人", "基金名稱", "FER(%)"]).copy()
+    df["5年年率化回報(%)"] = df["5年年率化回報(%)"].fillna(0.0)
+
+    return df[["受託人", "計劃名稱", "基金名稱", "基金類別", "FER(%)", "5年年率化回報(%)", "風險級別"]]
