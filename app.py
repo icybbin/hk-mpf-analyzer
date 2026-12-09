@@ -61,7 +61,7 @@ tab1, tab2, tab3 = st.tabs([
 # ================= 分頁 1：真實基金收費對決 =================
 # ================= 分頁 1：真實基金收費對決 =================
 with tab1:
-    st.subheader(f"⚔️ {selected_trustee}《{selected_fund_name}》表現與收費實測")
+    st.subheader(f" {selected_trustee}《{selected_fund_name}》表現與收費實測")
     
     # 自動找出同類別中 FER 最低的基金作為對比基準
     same_cat_funds = df_funds[df_funds["基金類別"] == my_fund["基金類別"]].sort_values("FER(%)")
@@ -76,20 +76,24 @@ with tab1:
     else:
         default_gross = 2.5
 
-    col_ctrl1, col_ctrl2 = st.columns(2)
+        col_ctrl1, col_ctrl2 = st.columns(2)
     with col_ctrl1:
+        st.markdown("#### 選擇對比對象：")
         compare_mode = st.radio(
-            "1️⃣ 選擇對比對象：",
+            "選擇對比對象",
             [f"同類最低收費：{best_fer_fund['受託人']} - {best_fer_fund['基金名稱']} (FER {best_fer_fund['FER(%)']}%)",
              "香港 DIS 懶人基金法定上限 (FER 0.95%)"],
-            horizontal=False
+            horizontal=False,
+            label_visibility="collapsed"
         )
     with col_ctrl2:
+        st.markdown("#### 選擇回報率計算基準：")
         sim_mode = st.radio(
-            "2️⃣ 選擇回報率計算基準：",
+            "選擇回報率計算基準",
             ["模式 A：同市場公平假設（隔離純管理費差距）",
              "模式 B：各自真實 5 年歷史年率化回報（含經理人表現）"],
-            horizontal=False
+            horizontal=False,
+            label_visibility="collapsed"
         )
 
     if "DIS" in compare_mode:
