@@ -397,14 +397,32 @@ with tab3:
         else:
             weighted_fer = 0.0
 
-        c1, c2, c3 = st.columns(3)
-        c1.metric("組合總結餘", f"HK${total_amt:,.0f}")
-        c2.metric("目前組合加權平均 FER", f"{weighted_fer:.2f}%", "愈低愈慳管理費", delta_color="off")
         
-        if abs(total_pct - 100.0) > 0.01:
-            c3.error(f"⚠️ 目標比重總和目前為 **{total_pct:.1f}%**，請調整至剛好 **100%**！")
+         # 在「上方輸入表格」與「下方計算結果」之間增加寬裕留白
+        st.markdown("<div style='height: 20px;'></div>", unsafe_allow_html=True)
+
+        res_df, total_amt, total_pct = calculate_rebalance(edited_df)
+
+        if total_amt > 0:
+            weighted_fer = (res_df["現有金額(HK$)"] * res_df["FER(%)"]).sum() / total_amt
         else:
-            c3.success("✅ 目標比重總和為 100%，已生成基金轉換指示：")
+            weighted_fer = 0.0
+
+        st.markdown("<div style='height: 18px;'></div>", unsafe_allow_html=True)
+        # 給兩個核心數據加上透明邊框框框 (border=True)
+        c1, c2, c3 = st.columns([1, 1, 1.3])
+        with c1.container(border=True):
+            st.metric("組合總結餘", f"HK${total_amt:,.0f}")
+        with c2.container(border=True):
+            st.metric("目前組合加權平均 FER", f"{weighted_fer:.2f}%", "愈低愈慳管理費", delta_color="off")
+        with c3:
+            if abs(total_pct - 100.0) > 0.01:
+                st.error(f"⚠️ 目標比重總和目前為 **{total_pct:.1f}%**，請調整至剛好 **100%**！")
+            else:
+                st.success("✅ 目標比重總和為 100%，已生成基金轉換指示：")
+
+        # 在「指標卡」與「下方轉換指示表格」之間也加上留白
+        st.markdown("<div style='height: 14px;'></div>", unsafe_allow_html=True)
 
         st.dataframe(
             res_df[["基金名稱", "現有金額(HK$)", "現有比例(%)", "目標比例(%)", "目標金額(HK$)", "操作建議"]],
