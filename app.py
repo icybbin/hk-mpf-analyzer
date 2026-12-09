@@ -727,16 +727,17 @@ with tab5:
                         number={"suffix": "%", "font": {"size": 26, "family": "Arial, sans-serif", "color": bar_color}},
                         title={"text": f"{idx_name}（52週位置）", "font": {"size": 14, "family": "Arial, sans-serif"}},
                         gauge={
-                            "axis": {"range":, "tickwidth": 1, "tickfont": {"size": 11}},
+                            "axis": {"range": list((0, 100)), "tickwidth": 1, "tickfont": {"size": 11}},
                             "bar": {"color": bar_color, "thickness": 0.72},
                             "bgcolor": "rgba(128, 128, 128, 0.08)",
                             "borderwidth": 0,
                             "steps": [
-                                {"range":, "color": "rgba(42, 157, 143, 0.14)"},
-                                {"range":, "color": "rgba(69, 123, 157, 0.08)"},
-                                {"range":, "color": "rgba(231, 111, 81, 0.14)"}
+                                {"range": list((0, 25)), "color": "rgba(42, 157, 143, 0.14)"},
+                                {"range": list((25, 75)), "color": "rgba(69, 123, 157, 0.08)"},
+                                {"range": list((75, 100)), "color": "rgba(231, 111, 81, 0.14)"}
                             ],
                         }
+
                     ))
                     # 加大頂部邊距 t=55，徹底防止標題文字與刻度 50 重疊
                     fig_g.update_layout(height=215, margin=dict(l=20, r=20, t=55, b=15))
