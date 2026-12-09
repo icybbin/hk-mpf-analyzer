@@ -11,39 +11,43 @@ st.title("📊 香港強積金表現及組合分析")
 # 使用新版 Streamlit 官方 st.html 注入立體半框頁籤樣式
 st.html("""
 <style>
-    /* 分頁列整體底部邊框線 */
+    /* 分頁列整體底部邊框線（自動適應深淺模式） */
     [role="tablist"] {
         gap: 8px !important;
-        border-bottom: 2px solid rgba(255, 255, 255, 0.25) !important;
+        border-bottom: 2px solid rgba(128, 128, 128, 0.25) !important;
     }
-    /* 未選中的分頁：半框圓角設計 + 微灰底色 */
+    /* 未選中的分頁：使用系統次要背景色與文字色 */
     [role="tab"] {
-        background-color: rgba(255, 255, 255, 0.06) !important;
-        border: 1px solid rgba(255, 255, 255, 0.25) !important;
+        background-color: var(--secondary-background-color) !important;
+        border: 1px solid rgba(128, 128, 128, 0.25) !important;
         border-bottom: none !important;
         border-radius: 8px 8px 0px 0px !important;
         padding: 10px 20px !important;
-        color: #cccccc !important;
+        color: var(--text-color) !important;
+        opacity: 0.75;
+        transition: all 0.2s ease !important;
     }
     [role="tab"] p {
         font-size: 16px !important;
         font-weight: 500 !important;
+        color: var(--text-color) !important;
     }
     /* 滑鼠懸停效果 */
     [role="tab"]:hover {
-        background-color: rgba(255, 255, 255, 0.15) !important;
-        color: #ffffff !important;
+        opacity: 1;
+        border-color: rgba(239, 85, 59, 0.5) !important;
     }
     /* 當前選中的分頁：高亮半框 + 醒目頂部強調線 */
     [role="tab"][aria-selected="true"] {
-        background-color: rgba(239, 85, 59, 0.22) !important;
+        background-color: rgba(239, 85, 59, 0.12) !important;
         border: 1px solid rgba(239, 85, 59, 0.75) !important;
         border-top: 3px solid #EF553B !important;
         border-bottom: none !important;
+        opacity: 1;
     }
     [role="tab"][aria-selected="true"] p {
         font-weight: 700 !important;
-        color: #ffffff !important;
+        color: #EF553B !important;
     }
     /* 隱藏原本的底部細紅線 */
     [data-baseweb="tab-highlight"] {
@@ -51,7 +55,6 @@ st.html("""
     }
 </style>
 """)
-
 
 # 側邊欄最上方：官方真實數據導入區
 with st.sidebar:
@@ -515,26 +518,25 @@ with tab5:
     st.caption("整理自香港積金局 (MPFA) 公開指引，助你更好地了解如何管理個人強積金戶口。")
 
     # 注入專屬卡片懸停發光與對稱留白 CSS
-    st.html("""
+       st.html("""
     <style>
         .mpf-card {
-            background-color: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.15);
+            background-color: var(--secondary-background-color);
+            border: 1px solid rgba(128, 128, 128, 0.25);
             border-radius: 12px;
-            padding: 20px 22px 22px 22px; /* 上、右、下、左對稱寬裕留白，絕不貼底 */
+            padding: 20px 22px 22px 22px;
             margin-bottom: 18px;
             transition: all 0.25s ease;
         }
         .mpf-card:hover {
             border-color: #EF553B;
-            background-color: rgba(239, 85, 59, 0.07);
             transform: translateY(-4px);
-            box-shadow: 0 10px 25px rgba(239, 85, 59, 0.22), 0 4px 10px rgba(0, 0, 0, 0.45);
+            box-shadow: 0 10px 24px rgba(239, 85, 59, 0.16), 0 4px 10px rgba(0, 0, 0, 0.08);
         }
         .mpf-card-title {
             font-size: 15.5px;
             font-weight: 700;
-            color: #ffffff;
+            color: var(--text-color);
             margin-bottom: 12px;
             display: flex;
             align-items: center;
@@ -543,7 +545,8 @@ with tab5:
         .mpf-card-body {
             font-size: 13.5px;
             line-height: 1.75;
-            color: #d4d4d4;
+            color: var(--text-color);
+            opacity: 0.88;
         }
         .mpf-card-body ul {
             margin: 0;
