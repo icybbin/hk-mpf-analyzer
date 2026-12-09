@@ -321,6 +321,30 @@ with tab3:
             use_container_width=True,
             hide_index=True
         )
+        
+        # 計算「佔該基金轉換百分比 (%)」，方便在宏利 App 直接輸入比例
+        export_df = res_df[["基金名稱", "基金類別", "現有金額(HK$)", "現有比例(%)", "目標比例(%)", "目標金額(HK$)", "調整金額(HK$)", "操作建議"]].copy()
+        
+        def calc_switch_pct(row):
+            if row["調整金額(HK$)"] < -100 and row["現有金額(HK$)"] > 0:
+                pct = abs(row["調整金額(HK$)"]) / row["現有金額(HK$)"] * 100
+                return f"轉出該基金 {pct:.1f}%"
+            elif row["調整金額(HK$)"] > 100:
+                return f"接收轉入 HK${row['調整金額(HK$)']:,.0f}"
+            else:
+                return "無需變動"
+
+        export_df["受託人App操作參考"] = export_df.apply(calc_switch_pct, axis=1)
+
+        # 一鍵匯出 CSV 清單按鈕（使用 utf-8-sig 編碼確保手機/電腦 Excel 打開繁體中文絕不亂碼）
+        csv_bytes = export_df.to_csv(index=False).encode("utf-8-sig")
+        st.download_button(
+            label="📥 一鍵匯出基金轉換指示清單 (CSV)",
+            data=csv_bytes,
+            file_name=f"MPF_基金轉換指示_{selected_trustee}.csv",
+            mime="text/csv",
+            use_container_width=True
+        )
 
 # ================= 分頁 4：各受託人客觀數據概覽 =================
 with tab4:
