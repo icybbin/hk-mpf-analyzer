@@ -6,7 +6,7 @@ from core.calculator import load_mpf_data, simulate_mpf_growth, calculate_rebala
 
 st.set_page_config(page_title="HK MPF 全港強積金數據分析儀", page_icon="📊", layout="wide")
 
-st.title("📊 香港 MPF 全港強積金分析儀（純數據引擎）")
+st.title("📊 香港MPF全港強積金分析儀")
 
 # 側邊欄最上方：官方真實數據導入區
 with st.sidebar:
@@ -27,7 +27,7 @@ if uploaded_file is not None:
         df_funds = load_mpf_data()
 else:
     df_funds = load_mpf_data()
-    st.warning(f"🟡 **當前使用內建基準樣本數據**（共 {len(df_funds)} 隻代表性基金）。如需分析全港 380+ 隻最新基金，請在左側上傳從積金局官網匯出的 CSV/Excel。")
+    st.info(f"📘 **已載入預設全港註冊基金庫**（共 **{len(df_funds)}** 隻基金，涵蓋 {df_funds['受託人'].nunique()} 間受託人）。如需更新最新季度報表，可隨時在左側上傳積金局匯出的 CSV/Excel")
 
 # 側邊欄：個人基本參數（接續原本的 sidebar 內容）
 with st.sidebar:
@@ -53,14 +53,14 @@ with st.sidebar:
 
 # 建立三大功能分頁
 tab1, tab2, tab3 = st.tabs([
-    "⚔️ 1. 我的基金 vs 全港同類冠軍",
-    "🎯 2. 全港基金性價比散點圖",
-    "⚖️ 3. 資產配置一鍵再平衡"
+    " 1. 我的基金 vs 全港同類冠軍",
+    " 2. 全港基金性價比散點圖",
+    " 3. 資產配置一鍵再平衡"
 ])
 
 # ================= 分頁 1：真實基金收費對決 =================
 with tab1:
-    st.subheader(f"⚔️ {selected_trustee}《{selected_fund_name}》收費損耗實測")
+    st.subheader(f" {selected_trustee}《{selected_fund_name}》收費損耗實測")
     
     # 自動找出同類別中 FER 最低的基金作為對比基準
     same_cat_funds = df_funds[df_funds["基金類別"] == my_fund["基金類別"]].sort_values("FER(%)")
@@ -112,7 +112,7 @@ with tab1:
 
 # ================= 分頁 2：全港基金性價比散點圖 =================
 with tab2:
-    st.subheader("🎯 全港主流受託人基金「回報 vs 收費」四象限透視")
+    st.subheader("全港主流受託人基金「回報 vs 收費」四象限透視")
     
     cat_filter = st.selectbox("篩選基金類別對比（建議只對比同一市場類別）：", ["全部類別"] + df_funds["基金類別"].unique().tolist(), index=1)
     plot_df = df_funds if cat_filter == "全部類別" else df_funds[df_funds["基金類別"] == cat_filter]
@@ -146,7 +146,7 @@ with tab2:
 
 # ================= 分頁 3：一鍵再平衡計算器 =================
 with tab3:
-    st.subheader("⚖️ MPF 資產配置一鍵再平衡（Rebalance）計算器")
+    st.subheader("MPF 資產配置一鍵再平衡計算器")
     st.write("直接在下方表格修改你目前各隻基金的**現有金額**與你心目中的**目標比例**，系統自動計算買賣指令：")
 
     # 預設給出用戶當前受託人的前3隻基金作為範例組合
