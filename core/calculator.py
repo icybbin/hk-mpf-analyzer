@@ -192,10 +192,11 @@ import yfinance as yf
 
 def fetch_market_thermometer() -> dict:
     """
-    透過 yfinance 抓取美股(^GSPC)、港股(^HSI)與恐慌指數(^VIX)的過去一年客觀數據
-    計算 52 週位置百分位與 200 天均線狀態（內建容錯保護）
+    透過 yfinance 抓取環球(ACWI)、美股(^GSPC)、港股(^HSI)與恐慌指數(^VIX)的過去一年客觀數據
+    計算 52 週價格區間位置 (過去 1 年水位 %) 與 200 天均線狀態
     """
     tickers = {
+        "環球股市 (MSCI 基準)": "ACWI",
         "美股 (標普500)": "^GSPC",
         "港股 (恒生指數)": "^HSI",
         "環球波幅 (VIX)": "^VIX"
@@ -222,8 +223,10 @@ def fetch_market_thermometer() -> dict:
                 "chg_pct": round(daily_chg_pct, 2),
                 "percentile_1y": round(percentile_1y, 1),
                 "ma_200": round(ma_200, 2),
-                "above_ma200": above_ma200
+                "above_ma200": above_ma200,
+                "history": hist[["Close"]].copy()
             }
         except Exception:
             continue
     return results
+
