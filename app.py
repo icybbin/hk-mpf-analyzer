@@ -108,7 +108,7 @@ with st.sidebar:
         help="根據香港強積金法例，一般須年滿65歲才可提取強積金。系統會自動以「65 歲 - 目前年齡」計算剩餘滾存年期。"
     )
     years = 65 - current_age
-    st.caption(f"（距離65歲法定提取年齡還有**{years}年**複利滾存期）")
+    st.caption(f"（距離65歲法定提取年齡還有**{years}**年複利滾存期）")
 
     
     st.divider()
