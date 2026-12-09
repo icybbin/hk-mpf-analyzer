@@ -195,9 +195,13 @@ with tab1:
         df_sim = df_sim.rename(columns={col_a: clean_col_a, col_b: clean_col_b})
         col_a, col_b = clean_col_a, clean_col_b
 
-    last_row = df_sim.iloc[-1]
+        last_row = df_sim.iloc[-1]
     diff_val = last_row["資產差距"]
+    total_principal = last_row["累計投入本金"]
+    my_profit = last_row[col_a] - total_principal
+    target_profit = last_row[col_b] - total_principal
 
+    # 第一排：預計總結餘對比
     m1, m2, m3 = st.columns(3)
     m1.metric(f"{years}年後《{my_fund['基金名稱']}》預計總值", f"HK${last_row[col_a]:,.0f}")
     m2.metric(f"{years}年後《{target_name}》預計總值", f"HK${last_row[col_b]:,.0f}")
@@ -209,9 +213,15 @@ with tab1:
             m3.metric("管理費成本優勢", f"+HK${abs(diff_val):,.0f}", "你已持有該類別最低收費基金！")
     else:
         if diff_val > 0:
-            m3.metric("按歷史戰績推演落後", f"-HK${diff_val:,.0f}", "高開支未能跑贏同類低收費基金", delta_color="inverse")
+            m3.metric("按過往表現推算落後", f"-HK${diff_val:,.0f}", "高開支未能跑贏同類低收費基金", delta_color="inverse")
         else:
-            m3.metric("按歷史戰績推演領先", f"+HK${abs(diff_val):,.0f}", "該基金歷史表現成功跑贏對手！")
+            m3.metric("按過往表現推算領先", f"+HK${abs(diff_val):,.0f}", "過往5年表現成功跑贏對比基金！")
+
+    # 第二排（新增）：本金與複利收益拆解，一眼看清錢是怎麼來的
+    p1, p2, p3 = st.columns(3)
+    p1.metric(f"{years}年累計投入純本金", f"HK${total_principal:,.0f}", f"現有 HK${initial_bal:,.0f} + 新供 HK${total_principal - initial_bal:,.0f}", delta_color="off")
+    p2.metric("你的基金預計複利總收益", f"+HK${my_profit:,.0f}", f"佔總結餘 {(my_profit / last_row[col_a] * 100):.1f}%" if last_row[col_a] > 0 else "0%")
+    p3.metric("對比基金預計複利總收益", f"+HK${target_profit:,.0f}", f"佔總結餘 {(target_profit / last_row[col_b] * 100):.1f}%" if last_row[col_b] > 0 else "0%")
 
     fig1 = go.Figure()
     fig1.add_trace(go.Scatter(x=df_sim["年數"], y=df_sim[col_b], name=col_b, line=dict(color="#00CC96", width=3)))
