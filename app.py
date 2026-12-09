@@ -49,23 +49,6 @@ st.html("""
     [data-baseweb="tab-highlight"] {
         display: none !important;
     }
-        
-    /* 所有帶邊框卡片容器：基礎過渡動畫 */
-    [data-testid="stVerticalBlockBorderWrapper"] {
-        border-radius: 10px !important;
-        border: 1px solid rgba(255, 255, 255, 0.14) !important;
-        background-color: rgba(255, 255, 255, 0.02) !important;
-        transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
-    }
-    
-    /* 鼠標懸停 (Hover) 時：邊框標亮 + 微幅上浮 + 柔和發光陰影 */
-    [data-testid="stVerticalBlockBorderWrapper"]:hover {
-        border-color: rgba(239, 85, 59, 0.7) !important;
-        background-color: rgba(255, 255, 255, 0.05) !important;
-        transform: translateY(-3px) !important;
-        box-shadow: 0 8px 24px rgba(239, 85, 59, 0.18), 0 2px 8px rgba(0, 0, 0, 0.4) !important;
-    }
-
 </style>
 """)
 
@@ -510,55 +493,103 @@ with tab4:
 
 # ================= 分頁 5：MPF 實戰百科與操作指南 =================
 with tab5:
-    st.markdown("#### 香港強積金 (MPF) 小科普——看懂數據背後的規則")
+    st.markdown("#### 香港強積金 (MPF) 實戰百科——看懂數據背後的規則")
     st.caption("整理自香港積金局 (MPFA) 公開指引，助你了解如何在合規框架下管理個人強積金戶口。")
-    st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
+
+    # 注入專屬卡片懸停發光與對稱留白 CSS
+    st.html("""
+    <style>
+        .mpf-card {
+            background-color: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 20px 22px 22px 22px; /* 上、右、下、左對稱寬裕留白，絕不貼底 */
+            margin-bottom: 18px;
+            transition: all 0.25s ease;
+        }
+        .mpf-card:hover {
+            border-color: #EF553B;
+            background-color: rgba(239, 85, 59, 0.07);
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(239, 85, 59, 0.22), 0 4px 10px rgba(0, 0, 0, 0.45);
+        }
+        .mpf-card-title {
+            font-size: 15.5px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .mpf-card-body {
+            font-size: 13.5px;
+            line-height: 1.75;
+            color: #d4d4d4;
+        }
+        .mpf-card-body ul {
+            margin: 0;
+            padding-left: 18px;
+        }
+        .mpf-card-body li {
+            margin-bottom: 6px;
+        }
+        .mpf-card-body li:last-child {
+            margin-bottom: 0;
+        }
+    </style>
+    """)
 
     col_edu1, col_edu2 = st.columns(2, gap="medium")
     with col_edu1:
-        with st.container(border=True):
-            st.markdown("**1️⃣ 什麼是基金開支比率 (FER)？**")
-            st.markdown("""
-            <div style="font-size: 13.5px; line-height: 1.65; color: #d0d0d0; padding-top: 4px;">
-            • <b>白話解釋</b>：受託人每年從資產中扣除的總管理費與行政開支百分比。<br>
-            • <b>扣費方式</b>：每日按比例在基金單位價格中自動扣除，官方公佈的回報率已反映扣費後表現。<br>
-            • <b>長線影響</b>：收費每年確定扣除，20–30 年複利下 1% 費率差距可令退休金相差數十萬港元。
+        st.html("""
+        <div class="mpf-card">
+            <div class="mpf-card-title">(1) 什麼是基金開支比率 (FER)？</div>
+            <div class="mpf-card-body">
+                <ul>
+                    <li><b>白話解釋</b>：受託人每年從資產中扣除的總管理費與行政開支百分比。</li>
+                    <li><b>扣費方式</b>：每日按比例在基金單位價格中自動扣除，官方公佈的回報率已反映扣費後表現。</li>
+                    <li><b>長線影響</b>：收費每年確定扣除，20–30 年複利下 1% 費率差距可令退休金相差數十萬港元。</li>
+                </ul>
             </div>
-            """, unsafe_allow_html=True)
+        </div>
 
-        st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
-
-        with st.container(border=True):
-            st.markdown("**2️⃣ 什麼是「預設投資策略 (DIS / 懶人基金)」？**")
-            st.markdown("""
-            <div style="font-size: 13.5px; line-height: 1.65; color: #d0d0d0; padding-top: 4px;">
-            • <b>法例上限</b>：積金局規定所有受託人必須提供 DIS，總收費上限為 <b>0.95%</b>（管理費 0.75% + 實付開支 0.2%）。<br>
-            • <b>自動降風險</b>：50 歲前 100% 投資於「核心累積基金」（約 60% 股 / 40% 債）；50 歲起每年自動調高「65歲後基金」比例以鎖定回報。
+        <div class="mpf-card">
+            <div class="mpf-card-title">(2) 什麼是「預設投資策略 (DIS / 懶人基金)」？</div>
+            <div class="mpf-card-body">
+                <ul>
+                    <li><b>法例上限</b>：積金局規定所有受託人必須提供 DIS，總收費上限為 <b>0.95%</b>（管理費 0.75% + 實付開支 0.2%）。</li>
+                    <li><b>自動降風險</b>：50 歲前 100% 投資於「核心累積基金」（約 60% 股 / 40% 債）；50 歲起每年自動調高「65歲後基金」比例以鎖定回報。</li>
+                </ul>
             </div>
-            """, unsafe_allow_html=True)
+        </div>
+        """)
 
     with col_edu2:
-        with st.container(border=True):
-            st.markdown("**3️⃣ 發現受託人收費太貴，可以隨時轉走嗎？**")
-            st.markdown("""
-            <div style="font-size: 13.5px; line-height: 1.65; color: #d0d0d0; padding-top: 4px;">
-            • <b>MPF 半自由行（僱員自選安排）</b>：每年可將現職戶口中<b>「僱員強制性供款」</b>結餘一筆過轉至其他受託人（限一次）；<b>僱主供款</b>在職期間不可轉走。<br>
-            • <b>個人帳戶（舊公司戶口）</b>：轉工後的舊帳戶（僱主及僱員部分）100% 隨時可自由整合至低收費受託人。<br>
-            • <b>內部基金轉換</b>：若不轉受託人，可隨時在現有受託人 App 免費轉換至旗下低收費基金。
+        st.html("""
+        <div class="mpf-card">
+            <div class="mpf-card-title">(3) 發現受託人收費太貴，可以隨時轉走嗎？</div>
+            <div class="mpf-card-body">
+                <ul>
+                    <li><b>MPF 半自由行（僱員自選安排）</b>：每年可將現職戶口中<b>「僱員強制性供款」</b>結餘一筆過轉至其他受託人（限一次）；<b>僱主供款</b>在職期間不可轉走。</li>
+                    <li><b>個人帳戶（舊公司戶口）</b>：轉工後的舊帳戶（僱主及僱員部分）100% 隨時可自由整合至低收費受託人。</li>
+                    <li><b>內部基金轉換</b>：若不轉受託人，可隨時在現有受託人 App 免費轉換至旗下低收費基金。</li>
+                </ul>
             </div>
-            """, unsafe_allow_html=True)
+        </div>
 
-        st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
-
-        with st.container(border=True):
-            st.markdown("**4️⃣ 供款上限與提取年齡速查**")
-            st.markdown("""
-            <div style="font-size: 13.5px; line-height: 1.65; color: #d0d0d0; padding-top: 4px;">
-            • <b>強制性供款</b>：僱主與僱員各供入息 <b>5%</b>；月入 HK$30,000 或以上，雙方各自上限為 <b>HK$1,500</b>（合共每月 HK$3,000）。<br>
-            • <b>可扣稅自願性供款 (TVC)</b>：每年最高 <b>HK$60,000</b> 免稅額（與合資格延期年金共享）。<br>
-            • <b>提取年齡</b>：一般須年滿 <b>65 歲</b>（年滿 60 歲並聲明永久終止受僱亦可申請提早提取）。
+        <div class="mpf-card">
+            <div class="mpf-card-title">(4) 供款上限與提取年齡速查</div>
+            <div class="mpf-card-body">
+                <ul>
+                    <li><b>強制性供款</b>：僱主與僱員各供入息 <b>5%</b>；月入 HK$30,000 或以上，雙方各自上限為 <b>HK$1,500</b>（合共每月 HK$3,000）。</li>
+                    <li><b>可扣稅自願性供款 (TVC)</b>：每年最高 <b>HK$60,000</b> 免稅額（與合資格延期年金共享）。</li>
+                    <li><b>提取年齡</b>：一般須年滿 <b>65 歲</b>（年滿 60 歲並聲明永久終止受僱亦可申請提早提取）。</li>
+                </ul>
             </div>
-            """, unsafe_allow_html=True)
+        </div>
+        """)
+
 
 
 # 網頁最底部：標準合規免責聲明
