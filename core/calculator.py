@@ -94,13 +94,13 @@ def calculate_rebalance(portfolio_df: pd.DataFrame) -> tuple[pd.DataFrame, float
     df["目標金額(HK$)"] = (total_amount * (df["目標比例(%)"] / 100.0)).round(0)
     df["調整金額(HK$)"] = (df["目標金額(HK$)"] - df["現有金額(HK$)"]).round(0)
 
-    def get_action(diff):
+     def get_action(diff):
         if diff > 100:
-            return f"🟢 買入 / 轉入 +HK${diff:,.0f}"
+            return f"🟢 建議轉入（增持） +HK${diff:,.0f}"
         elif diff < -100:
-            return f"🔴 賣出 / 轉出 -HK${abs(diff):,.0f}"
+            return f"🔴 建議轉出（減持） -HK${abs(diff):,.0f}"
         else:
-            return "⚪ 維持不變"
+            return "⚪ 比重達標（無需操作）"
 
     df["操作建議"] = df["調整金額(HK$)"].apply(get_action)
     return df, total_amount, total_target_pct
