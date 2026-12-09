@@ -58,7 +58,7 @@ st.html("""
 
 # 側邊欄最上方：官方真實數據導入區
 with st.sidebar:
-    st.header("📂 0. 匯入積金局最新官方數據")
+    st.header(" 0. 匯入積金局最新官方數據")
     uploaded_file = st.file_uploader(
         "上傳積金局強積金基金平台最新CSV/Excel文件",
         type=["csv", "xlsx", "xls"],
@@ -94,7 +94,7 @@ else:
 # 側邊欄：個人基本參數（接續原本的 sidebar 內容）
 with st.sidebar:
     st.divider()
-    st.header("👤 1. 你的個人 MPF 概況")
+    st.header(" 1. 你的個人 MPF 概況")
     initial_bal = st.number_input(
         "現有MPF總結餘 (HK$)",
         min_value=0, value=30000, step=5000,
@@ -115,7 +115,7 @@ with st.sidebar:
 
     
     st.divider()
-    st.header("🏦 2. 選擇你目前持有的基金")
+    st.header(" 2. 選擇你目前持有的基金")
     trustees = df_funds["受託人"].unique().tolist()
     default_idx = trustees.index("宏利") if "宏利" in trustees else 0
     selected_trustee = st.selectbox("你的受託人", trustees, index=default_idx)
