@@ -92,10 +92,24 @@ else:
 with st.sidebar:
     st.divider()
     st.header("👤 1. 你的個人 MPF 概況")
+    initial_bal = st.number_input(
+        "現有MPF總結餘 (HK$)",
+        min_value=0, value=30000, step=5000,
+        help="請輸入你目前所有強積金帳戶（包括現職供款帳戶及舊公司個人帳戶）的總結餘。"
+    )
+    monthly_pmt = st.number_input(
+        "每月總供款（僱主+僱員 HK$）",
+        min_value=0, value=3000, step=500,
+        help="僱主與僱員各供有關入息的5%；月入HK$30,000或以上，雙方各自上限為HK$1,500（合共每月HK$3,000）。"
+    )
+    current_age = st.slider(
+        "你目前的年齡（歲）",
+        min_value=18, max_value=64, value=30, step=1,
+        help="根據香港強積金法例，一般須年滿65歲才可提取強積金。系統會自動以「65 歲 - 目前年齡」計算剩餘滾存年期。"
+    )
+    years = 65 - current_age
+    st.caption(f"距離 65 歲法定提取年齡還有 **{years} 年** 複利滾存期")
 
-    initial_bal = st.number_input("現有 MPF 總結餘 (HK$)", min_value=0, value=150000, step=10000)
-    monthly_pmt = st.number_input("每月總供款（僱主+僱員 HK$）", min_value=0, value=3000, step=500)
-    years = st.slider("距離退休投資年期（年）", min_value=5, max_value=40, value=25, step=1)
     
     st.divider()
     st.header("🏦 2. 選擇你目前持有的基金")
