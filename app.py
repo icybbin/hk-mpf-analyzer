@@ -739,18 +739,18 @@ with tab5:
                                 {"range": (75, 100), "color": "rgba(231, 111, 81, 0.14)"}
                             ],
                         }
-                    ))
+                     ))
                     # 用畫布絕對中心座標 x=0.5 將百分比數字釘死在半圓拱門正中央
-                    fig_g.add_annotation(
+                     fig_g.add_annotation(
                         x=0.5, y=0.18,
                         text=f"<b>{pct_val}%</b>",
                         showarrow=False,
                         font=dict(size=24, family="Arial, sans-serif", color=bar_color),
                         xref="paper", yref="paper",
                         xanchor="center", yanchor="middle"
-                    )
-                    fig_g.update_layout(height=210, margin=dict(l=15, r=15, t=58, b=10))
-                    st.plotly_chart(fig_g, use_container_width=True)
+                     )
+                     fig_g.update_layout(height=210, margin=dict(l=15, r=15, t=58, b=10))
+                     st.plotly_chart(fig_g, use_container_width=True)
 
 
         # 3. 過去1年收市走勢及200天移動平均線
