@@ -10,6 +10,29 @@ st.title("香港強積金表現及組合分析")
 
 st.html("""
 <style>
+     /* ================= 電腦版專屬排版設定 (螢幕寬度 >= 769px) ================= */
+    @media (min-width: 769px) {
+        /* 1. 調整電腦版主標題大小與上下間距 */
+        h1 {
+            font-size: 2.2rem !important;
+            padding-bottom: 0.5rem !important;
+        }
+        /* 2. 調整電腦版頁面左右留白與頂部高度 */
+        .block-container {
+            padding-top: 3rem !important;
+            padding-left: 3rem !important;
+            padding-right: 3rem !important;
+            max-width: 1400px !important; /* 限制超寬螢幕最大寬度，視覺更集中 */
+        }
+        /* 3. 調整電腦版立體頁籤的字體與寬度 */
+        [role="tab"] {
+            padding: 12px 24px !important;
+        }
+        [role="tab"] p {
+            font-size: 16px !important;
+        }
+    }
+
     /* ================= 手機端專屬響應式緊湊排版 (螢幕寬度 <= 768px) ================= */
     @media (max-width: 768px) {
         /* 1. 縮小頂部網頁主標題，避免在手機上折成三行 */
