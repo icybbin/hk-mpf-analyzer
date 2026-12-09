@@ -188,3 +188,42 @@ def parse_uploaded_mpfa_file(uploaded_file) -> pd.DataFrame:
 
     return res[["受託人", "計劃名稱", "基金名稱", "基金類別", "FER(%)", "5年年率化回報(%)", "風險級別"]]
 
+import yfinance as yf
+
+def fetch_market_thermometer() -> dict:
+    """
+    透過 yfinance 抓取美股(^GSPC)、港股(^HSI)與恐慌指數(^VIX)的過去一年客觀數據
+    計算 52 週位置百分位與 200 天均線狀態（內建容錯保護）
+    """
+    tickers = {
+        "美股 (標普500)": "^GSPC",
+        "港股 (恒生指數)": "^HSI",
+        "環球波幅 (VIX)": "^VIX"
+    }
+    results = {}
+    for label, symbol in tickers.items():
+        try:
+            hist = yf.Ticker(symbol).history(period="1y")
+            if hist.empty or len(hist) < 20:
+                continue
+            current_price = float(hist["Close"].iloc[-1])
+            prev_close = float(hist["Close"].iloc[-2])
+            daily_chg_pct = ((current_price - prev_close) / prev_close) * 100.0
+            
+            high_1y = float(hist["High"].max())
+            low_1y = float(hist["Low"].min())
+            percentile_1y = ((current_price - low_1y) / (high_1y - low_1y) * 100.0) if high_1y > low_1y else 50.0
+            
+            ma_200 = float(hist["Close"].tail(200).mean())
+            above_ma200 = current_price >= ma_200
+
+            results[label] = {
+                "price": round(current_price, 2),
+                "chg_pct": round(daily_chg_pct, 2),
+                "percentile_1y": round(percentile_1y, 1),
+                "ma_200": round(ma_200, 2),
+                "above_ma200": above_ma200
+            }
+        except Exception:
+            continue
+    return results
