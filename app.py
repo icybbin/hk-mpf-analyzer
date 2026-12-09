@@ -195,39 +195,72 @@ with tab2:
     st.dataframe(plot_df.drop(columns=["狀態"]).sort_values("5年年率化回報(%)", ascending=False), use_container_width=True, hide_index=True)
 
 # ================= 分頁 3：一鍵再平衡計算器 =================
-    st.info("💡 **什麼是強積金重整 (Rebalance)？** 當某隻基金大漲導致佔比過高時，透過「轉出（減持）漲多的基金 ➔ 轉入（增持）落後的基金」，自動實現高賣低買並控制風險。*(對應宏利 App 內的「基金轉換」功能)*")
+    # ================= 分頁 3：強積金組合一鍵重整計算器 =================
 with tab3:
-    st.subheader("MPF 強積金組合一鍵重整計算器")
-    st.write("直接在下方表格修改你目前各隻基金的**現有金額**與你心目中的**目標比例**，系統自動計算買賣指令：")
-
-    # 預設給出用戶當前受託人的前3隻基金作為範例組合
-    default_portfolio = trustee_funds[["基金名稱", "基金類別"]].head(3).copy()
-    default_portfolio["現有金額(HK$)"] = [90000, 40000, 20000][:len(default_portfolio)]
-    default_portfolio["目標比例(%)"] = [60, 20, 20][:len(default_portfolio)]
-
-    edited_df = st.data_editor(
-        default_portfolio,
-        num_rows="dynamic",
-        use_container_width=True,
-        column_config={
-            "基金名稱": st.column_config.SelectboxColumn("基金名稱", options=trustee_funds["基金名稱"].tolist(), required=True),
-            "現有金額(HK$)": st.column_config.NumberColumn("現有金額 (HK$)", min_value=0, step=1000, required=True),
-            "目標比例(%)": st.column_config.NumberColumn("目標比例 (%)", min_value=0, max_value=100, step=5, required=True),
-        }
+    st.subheader("強積金組合一鍵重整計算器")
+    st.info("💡 **什麼是強積金重整？** 當某隻基金大漲導致佔比過高時，透過「建議轉出（減持）漲多的基金 ➔ 建議轉入（增持）落後的基金」，自動實現高賣低買並控制風險。*(對應宏利 App 內的「基金轉換」功能)*")
+    
+    # 1. 新增多選下拉框，讓用戶自由挑選受託人旗下的成分基金
+    all_trustee_funds = trustee_funds["基金名稱"].tolist()
+    default_selected = all_trustee_funds[:3] if len(all_trustee_funds) >= 3 else all_trustee_funds
+    
+    selected_portfolio_funds = st.multiselect(
+        f"1. 請從【{selected_trustee}】旗下挑選你目前持有（或計劃配置）的成分基金：",
+        options=all_trustee_funds,
+        default=default_selected,
+        help="可同時選擇多隻成分基金，下方表格會自動帶出對應的基金類別與開支比率"
     )
 
-    res_df, total_amt, total_pct = calculate_rebalance(edited_df)
-
-    c1, c2 = st.columns(2)
-    c1.metric("組合總資產", f"HK${total_amt:,.0f}")
-    if total_pct != 100:
-        c2.error(f"⚠️ 目標比例總和目前為 **{total_pct}%**，請調整至剛好 **100%**！")
+    if not selected_portfolio_funds:
+        st.warning("請在上方下拉框至少選擇一隻成分基金以開始計算。")
     else:
-        c2.success("✅ 目標比例總和剛好為 100%，下方已生成基金轉換指示：")
+        st.write("2. 請在下方表格輸入各隻基金的**現有結餘 (HK$)** 與**目標比重 (%)**：")
+        
+        portfolio_base = trustee_funds[trustee_funds["基金名稱"].isin(selected_portfolio_funds)][["基金名稱", "基金類別", "FER(%)"]].copy()
+        
+        n_funds = len(portfolio_base)
+        default_amts = [90000] + [30000] * (n_funds - 1) if n_funds > 1 else [150000]
+        if n_funds == 1:
+            default_pcts = [100.0]
+        else:
+            rem_pct = round(40.0 / (n_funds - 1), 1)
+            default_pcts = [60.0] + [rem_pct] * (n_funds - 1)
+            default_pcts[-1] = round(100.0 - sum(default_pcts[:-1]), 1)
 
-    st.dataframe(
-        res_df[["基金名稱", "現有金額(HK$)", "現有比例(%)", "目標比例(%)", "目標金額(HK$)", "操作建議"]],
-        use_container_width=True,
-        hide_index=True
-    )
+        portfolio_base["現有金額(HK$)"] = default_amts
+        portfolio_base["目標比例(%)"] = default_pcts
+
+        edited_df = st.data_editor(
+            portfolio_base,
+            use_container_width=True,
+            hide_index=True,
+            disabled=["基金名稱", "基金類別", "FER(%)"],
+            column_config={
+                "現有金額(HK$)": st.column_config.NumberColumn("現有結餘 (HK$)", min_value=0, step=1000, required=True),
+                "目標比例(%)": st.column_config.NumberColumn("目標比重 (%)", min_value=0.0, max_value=100.0, step=5.0, required=True),
+            }
+        )
+
+        res_df, total_amt, total_pct = calculate_rebalance(edited_df)
+
+        if total_amt > 0:
+            weighted_fer = (res_df["現有金額(HK$)"] * res_df["FER(%)"]).sum() / total_amt
+        else:
+            weighted_fer = 0.0
+
+        c1, c2, c3 = st.columns(3)
+        c1.metric("組合總結餘", f"HK${total_amt:,.0f}")
+        c2.metric("目前組合加權平均 FER", f"{weighted_fer:.2f}%", "愈低愈慳管理費", delta_color="off")
+        
+        if abs(total_pct - 100.0) > 0.01:
+            c3.error(f"⚠️ 目標比重總和目前為 **{total_pct:.1f}%**，請調整至剛好 **100%**！")
+        else:
+            c3.success("✅ 目標比重總和為 100%，已生成基金轉換指示：")
+
+        st.dataframe(
+            res_df[["基金名稱", "現有金額(HK$)", "現有比例(%)", "目標比例(%)", "目標金額(HK$)", "操作建議"]],
+            use_container_width=True,
+            hide_index=True
+        )
+
 
