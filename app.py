@@ -540,7 +540,7 @@ with tab5:
     </style>
     """)
 
-        col_edu1, col_edu2 = st.columns(2, gap="medium")
+    col_edu1, col_edu2 = st.columns(2, gap="medium")
     with col_edu1:
         st.html("""
         <div class="mpf-card">
