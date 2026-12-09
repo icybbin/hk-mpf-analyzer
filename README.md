@@ -1,7 +1,7 @@
 # HK MPF Performance & Portfolio Analyzer
 link: [https://hk-mpf-analyzer.streamlit.app/]
 
-> **[English Documentation](#english-documentation) | [繁體中文說明](#繁體中文說明)**  
+> **[English](#english) | [繁中](#繁中)**  
 
 ---
 
