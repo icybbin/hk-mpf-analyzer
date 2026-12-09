@@ -314,7 +314,12 @@ with tab1:
     my_profit = last_row[col_a] - total_principal
     target_profit = last_row[col_b] - total_principal
 
-    st.caption("💡 **數字關係速讀**：`預計最終總值` ＝ `累計投入純本金`（現有結餘＋未來供款） ＋ `預計複利總收益`（錢滾錢賺取的回報）")
+     st.markdown("""
+    <div style="background-color: var(--secondary-background-color); border-left: 4px solid #EF553B; padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 14.5px; color: var(--text-color);">
+        💡 <b>數字關係速讀</b>：<b>預計最終總值</b> ＝ <b>累計投入純本金</b>（現有結餘＋未來供款） ＋ <b>預計複利總收益</b>（錢滾錢賺取的回報）
+    </div>
+    """, unsafe_allow_html=True)
+
 
     # 第一排：預計總結餘對比
     m1, m2, m3 = st.columns(3)
