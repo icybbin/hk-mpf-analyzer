@@ -1,4 +1,4 @@
-# 香港強積金表現及組合分析 | HK MPF Performance & Portfolio Analyzer
+# HK MPF Performance & Portfolio Analyzer
 link: [https://hk-mpf-analyzer.streamlit.app/]
 
 > **[English Documentation](#english-documentation) | [繁體中文說明](#繁體中文說明)**  
@@ -55,6 +55,7 @@ streamlit run app.py
 
 ---
 
+# 香港強積金表現及組合分析 
 
 ## 繁體中文說明
 
