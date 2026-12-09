@@ -59,49 +59,96 @@ tab1, tab2, tab3 = st.tabs([
 ])
 
 # ================= 分頁 1：真實基金收費對決 =================
+# ================= 分頁 1：真實基金收費對決 =================
 with tab1:
-    st.subheader(f" {selected_trustee}《{selected_fund_name}》收費損耗實測")
+    st.subheader(f"⚔️ {selected_trustee}《{selected_fund_name}》表現與收費實測")
     
     # 自動找出同類別中 FER 最低的基金作為對比基準
     same_cat_funds = df_funds[df_funds["基金類別"] == my_fund["基金類別"]].sort_values("FER(%)")
     best_fer_fund = same_cat_funds.iloc[0]
     
+    # 根據基金類別自動設定合理的市場扣費前基準回報率
+    cat_str = str(my_fund["基金類別"])
+    if "股票" in cat_str:
+        default_gross = 7.5
+    elif "混合" in cat_str or "預設投資" in cat_str:
+        default_gross = 5.5
+    else:
+        default_gross = 2.5
+
     col_ctrl1, col_ctrl2 = st.columns(2)
     with col_ctrl1:
         compare_mode = st.radio(
-            "選擇對比對象：",
-            [f"同類最低收費：{best_fer_fund['受託人']} - {best_fer_fund['基金名稱']} ({best_fer_fund['FER(%)']}%)",
-             "香港 DIS 懶人基金法定上限 (0.95%)"],
+            "1️⃣ 選擇對比對象：",
+            [f"同類最低收費：{best_fer_fund['受託人']} - {best_fer_fund['基金名稱']} (FER {best_fer_fund['FER(%)']}%)",
+             "香港 DIS 懶人基金法定上限 (FER 0.95%)"],
             horizontal=False
         )
     with col_ctrl2:
-        assumed_return = st.slider("假設市場年化總回報（扣費前 %）", 3.0, 12.0, 8.0, 0.5)
+        sim_mode = st.radio(
+            "2️⃣ 選擇回報率計算基準：",
+            ["模式 A：同市場公平假設（隔離純管理費差距）",
+             "模式 B：各自真實 5 年歷史年率化回報（含經理人表現）"],
+            horizontal=False
+        )
 
     if "DIS" in compare_mode:
         target_name = "DIS 基準"
         target_fer = 0.95
+        target_hist_ret = 6.5 # DIS 核心累積基金長期參考年化回報
     else:
         target_name = f"{best_fer_fund['受託人']}(同類最低)"
         target_fer = float(best_fer_fund["FER(%)"])
+        target_hist_ret = float(best_fer_fund["5年年率化回報(%)"])
 
-    df_sim = simulate_mpf_growth(
-        initial_bal, monthly_pmt, assumed_return,
-        float(my_fund["FER(%)"]), target_fer, years,
-        name_a=my_fund["基金名稱"], name_b=target_name
-    )
-    
+    my_fer = float(my_fund["FER(%)"])
+    my_hist_ret = float(my_fund["5年年率化回報(%)"])
+
+    if "模式 A" in sim_mode:
+        assumed_return = st.slider(
+            f"設定該市場預期年化總回報（扣費前 %，已按「{cat_str}」自動預設為 {default_gross}%）",
+            1.0, 15.0, default_gross, 0.5
+        )
+        df_sim = simulate_mpf_growth(
+            initial_bal, monthly_pmt, assumed_return,
+            my_fer, target_fer, years,
+            name_a=my_fund["基金名稱"], name_b=target_name
+        )
+        col_a = f"{my_fund['基金名稱']} ({my_fer}%)"
+        col_b = f"{target_name} ({target_fer}%)"
+    else:
+        # 專業金融細節：積金局公布的歷年回報已是「扣費後淨回報」，因此將 fer 傳入 0 避免重複扣費
+        st.caption(f"📊 **真實歷史淨回報對比**：你的基金過去 5 年年率化淨回報為 **{my_hist_ret}%** vs 對手為 **{target_hist_ret}%**（官方數據已扣除各自管理費）")
+        df_sim = simulate_mpf_growth(
+            initial_bal, monthly_pmt, annual_gross_return=0.0,
+            fer_a=-my_hist_ret, fer_b=-target_hist_ret, years=years,
+            name_a=my_fund["基金名稱"], name_b=target_name
+        )
+        col_a = f"{my_fund['基金名稱']} ({-my_hist_ret}%)"
+        col_b = f"{target_name} ({-target_hist_ret}%)"
+        # 修正圖例顯示標籤為正數回報率
+        clean_col_a = f"{my_fund['基金名稱']} (5年年化 {my_hist_ret}%)"
+        clean_col_b = f"{target_name} (5年年化 {target_hist_ret}%)"
+        df_sim = df_sim.rename(columns={col_a: clean_col_a, col_b: clean_col_b})
+        col_a, col_b = clean_col_a, clean_col_b
+
     last_row = df_sim.iloc[-1]
-    col_a = f"{my_fund['基金名稱']} ({my_fund['FER(%)']}%)"
-    col_b = f"{target_name} ({target_fer}%)"
     diff_val = last_row["資產差距"]
 
     m1, m2, m3 = st.columns(3)
     m1.metric(f"{years}年後《{my_fund['基金名稱']}》預計總值", f"HK${last_row[col_a]:,.0f}")
     m2.metric(f"{years}年後《{target_name}》預計總值", f"HK${last_row[col_b]:,.0f}")
-    if diff_val > 0:
-        m3.metric("因管理費較高少賺了", f"-HK${diff_val:,.0f}", "建議考慮整合或轉移", delta_color="inverse")
+    
+    if "模式 A" in sim_mode:
+        if diff_val > 0:
+            m3.metric("純因管理費較高少賺了", f"-HK${diff_val:,.0f}", "同市場表現下建議轉向低收費", delta_color="inverse")
+        else:
+            m3.metric("管理費成本優勢", f"+HK${abs(diff_val):,.0f}", "你已持有該類別最低收費基金！")
     else:
-        m3.metric("管理費優勢", f"+HK${abs(diff_val):,.0f}", "你已持有該類別最低收費基金！")
+        if diff_val > 0:
+            m3.metric("按歷史戰績推演落後", f"-HK${diff_val:,.0f}", "高收費未能轉化為超額回報", delta_color="inverse")
+        else:
+            m3.metric("按歷史戰績推演領先", f"+HK${abs(diff_val):,.0f}", "該基金歷史表現成功跑贏對手！")
 
     fig1 = go.Figure()
     fig1.add_trace(go.Scatter(x=df_sim["年數"], y=df_sim[col_b], name=col_b, line=dict(color="#00CC96", width=3)))
