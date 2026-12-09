@@ -324,7 +324,7 @@ with tab3:
     all_trustee_funds = trustee_funds["基金名稱"].tolist()
     default_selected = all_trustee_funds[:3] if len(all_trustee_funds) >= 3 else all_trustee_funds
     
-    st.markdown(f"##### 1️⃣ 請從【{selected_trustee}】旗下挑選你目前持有（或計劃配置）的成分基金：")
+    st.markdown(f"##### 1. 請從【{selected_trustee}】旗下挑選你目前持有（或計劃配置）的成分基金：")
     selected_portfolio_funds = st.multiselect(
         "選擇成分基金",
         options=all_trustee_funds,
