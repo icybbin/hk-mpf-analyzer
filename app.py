@@ -691,104 +691,112 @@ with tab4:
 
 # ================= 分頁 5：實時環球市場概況與紀律提示 =================
 with tab5:
-    st.subheader("實時環球市場概況")
-    st.caption("結合公開基準指數過去1年水位、200天移動平均線及你距離65歲退休的年期，提供客觀投資紀律參考，並非短線買賣訊號。")
+    st.subheader("🌡️ 實時環球市場概況與紀律檢視")
+    st.caption("結合公開基準指數之 52 週區間位置、200 天移動平均線及你距離 65 歲退休的年期，提供客觀投資紀律參考（非短線買賣訊號）。")
 
     mkt_data = get_live_market_data()
     if not mkt_data:
         st.warning("⚠️ 暫時未能連接外部市場數據源，請稍後重新整理頁面再試。")
     else:
-        # 1. 頂部四張核心數據卡片（環球、美股、港股、VIX）
+        # 1. 頂部核心數據卡片（使用專業香港金融用語「52週位置」）
         m_cols = st.columns(len(mkt_data))
         for idx, (m_name, info) in enumerate(mkt_data.items()):
             with m_cols[idx].container(border=True):
                 if "VIX" in m_name:
-                    vix_status = "平穩低波幅" if info["price"] < 20 else ("波幅升溫" if info["price"] < 30 else "劇烈波動警戒")
+                    vix_status = "波幅平穩" if info["price"] < 20 else ("波幅升溫" if info["price"] < 30 else "劇烈波動")
                     st.metric(m_name, f"{info['price']}", f"{info['chg_pct']:+.2f}%｜{vix_status}", delta_color="inverse")
                 else:
                     trend_str = "高於 200 天線" if info["above_ma200"] else "低於 200 天線"
-                    st.metric(m_name, f"{info['price']:,.2f}" if "ACWI" in m_name or info["price"] < 1000 else f"{info['price']:,.0f}", f"{info['chg_pct']:+.2f}%｜過去1年 {info['percentile_1y']}% 水位 ({trend_str})")
+                    val_str = f"{info['price']:,.2f}" if ("ACWI" in m_name or info["price"] < 1000) else f"{info['price']:,.0f}"
+                    st.metric(m_name, val_str, f"{info['chg_pct']:+.2f}%｜52週位置 {info['percentile_1y']}% ({trend_str})")
 
-        # 2. 並排半圓形「冷暖溫度計」儀表盤（環球、美股、港股三市場同台冷暖對比）
-        gauge_targets = [k for k in ["環球股市 (MSCI基準)", "美股 (標普500)", "港股 (恒生指數)"] if k in mkt_data]
+        # 2. 重構半圓形「52週區間儀表盤」（高級低飽和配色 + 單行標題防遮擋 + 現代無襯線字體）
+        gauge_targets = [k for k in ["環球股市 (MSCI 基準)", "美股 (標普500)", "港股 (恒生指數)"] if k in mkt_data]
         if gauge_targets:
             g_cols = st.columns(len(gauge_targets))
             for idx, idx_name in enumerate(gauge_targets):
                 info = mkt_data[idx_name]
+                pct_val = info["percentile_1y"]
+                # 低飽和高級莫蘭迪財經配色
+                bar_color = "#E76F51" if pct_val > 75 else ("#2A9D8F" if pct_val < 25 else "#457B9D")
+                
                 with g_cols[idx].container(border=True):
                     fig_g = go.Figure(go.Indicator(
                         mode="gauge+number",
-                        value=info["percentile_1y"],
-                        number={"suffix": "% 水位", "font": {"size": 22}},
-                        title={"text": f"{idx_name}<br><span style='font-size:12px;color:gray;'>過去 52 週價格區間位置</span>", "font": {"size": 14}},
+                        value=pct_val,
+                        number={"suffix": "%", "font": {"size": 26, "family": "Arial, sans-serif", "color": bar_color}},
+                        title={"text": f"{idx_name}（52週位置）", "font": {"size": 14, "family": "Arial, sans-serif"}},
                         gauge={
-                            "axis": {"range": [0, 100]},
-                            "bar": {"color": "#EF553B" if info["percentile_1y"] > 75 else ("#00CC96" if info["percentile_1y"] < 25 else "#636EFA")},
+                            "axis": {"range":, "tickwidth": 1, "tickfont": {"size": 11}},
+                            "bar": {"color": bar_color, "thickness": 0.72},
+                            "bgcolor": "rgba(128, 128, 128, 0.08)",
+                            "borderwidth": 0,
                             "steps": [
-                                {"range": [0,25], "color": "rgba(0, 204, 150, 0.2)"},
-                                {"range": [25, 75], "color": "rgba(128, 128, 128, 0.12)"},
-                                {"range": [75, 100], "color": "rgba(239, 85, 59, 0.2)"}
+                                {"range":, "color": "rgba(42, 157, 143, 0.14)"},
+                                {"range":, "color": "rgba(69, 123, 157, 0.08)"},
+                                {"range":, "color": "rgba(231, 111, 81, 0.14)"}
                             ],
                         }
                     ))
-                    fig_g.update_layout(height=210, margin=dict(l=20, r=20, t=45, b=10))
+                    # 加大頂部邊距 t=55，徹底防止標題文字與刻度 50 重疊
+                    fig_g.update_layout(height=215, margin=dict(l=20, r=20, t=55, b=15))
                     st.plotly_chart(fig_g, use_container_width=True)
 
-        # 3. 過去 1 年指數走勢與 200 天牛熊分界線互動圖
+        # 3. 過去 1 年收市走勢及 200 天移動平均線
         avail_charts = [k for k in ["環球股市 (MSCI 基準)", "美股 (標普500)", "港股 (恒生指數)"] if k in mkt_data and "history" in mkt_data[k]]
         if avail_charts:
             with st.container(border=True):
-                sel_chart = st.radio("查看過去1年收市走勢及200天移動平均線：", avail_charts, horizontal=True)
+                sel_chart = st.radio("📈 查看過去 52 週收市走勢及 200 天移動平均線：", avail_charts, horizontal=True)
                 hist_df = mkt_data[sel_chart]["history"].copy()
                 hist_df["200天移動平均線"] = hist_df["Close"].rolling(window=200, min_periods=20).mean()
 
                 fig_line = go.Figure()
-                fig_line.add_trace(go.Scatter(x=hist_df.index, y=hist_df["Close"], name="每日收市價/點數", line=dict(color="#636EFA", width=2.5)))
-                fig_line.add_trace(go.Scatter(x=hist_df.index, y=hist_df["200天移動平均線"], name="200天移動平均線（牛熊參考線）", line=dict(color="#EF553B", width=2, dash="dash")))
+                fig_line.add_trace(go.Scatter(x=hist_df.index, y=hist_df["Close"], name="每日收市價／點數", line=dict(color="#457B9D", width=2.5)))
+                fig_line.add_trace(go.Scatter(x=hist_df.index, y=hist_df["200天移動平均線"], name="200天移動平均線（長線趨勢參考）", line=dict(color="#E76F51", width=2, dash="dash")))
                 fig_line.update_layout(height=300, margin=dict(l=10, r=10, t=20, b=10), hovermode="x unified", legend=dict(orientation="h", y=1.12))
                 st.plotly_chart(fig_line, use_container_width=True)
 
-        # 4. 系統客觀紀律提示 + 應對策略參考表
+        # 4. 系統客觀紀律提示 + 應對策略參考表（修正加粗語法）
         vix_val = mkt_data.get("環球波幅 (VIX)", {}).get("price", 15)
         acwi_pct = mkt_data.get("環球股市 (MSCI 基準)", {}).get("percentile_1y", 50)
         sp_pct = mkt_data.get("美股 (標普500)", {}).get("percentile_1y", 50)
         hsi_pct = mkt_data.get("港股 (恒生指數)", {}).get("percentile_1y", 50)
 
         with st.container(border=True):
-            st.markdown("#####  系統客觀紀律提示（結合你距離65歲退休年期計算）")
+            st.markdown("##### 🧭 系統客觀紀律提示（結合你距離 65 歲退休年期計算）")
             if vix_val >= 28:
                 if years <= 5:
-                    st.warning(f" **臨近退休波幅提示** ：環球波幅 (VIX = {vix_val}) 偏高，而你距離 65 歲僅餘 **{years} 年**。建議檢視高風險股票比重，避免臨近提取前承受過大回撤。")
+                    st.warning(f"🛡️ **臨近退休波幅提示**：環球波幅指數 (VIX = {vix_val}) 偏高，而你距離 65 歲僅餘 **{years} 年**。建議檢視高風險股票比重，避免臨近提取前承受過大回撤。")
                 else:
-                    st.info(f" **長線紀律提示** ：環球波幅 (VIX = {vix_val}) 升溫，但你仍有 **{years} 年** 長線滾存期。MPF 轉換需時數日且無即時報價，切忌恐慌低位轉換；每月新供款可繼續發揮平均成本法優勢。")
+                    st.info(f"🧭 **長線紀律提示**：環球波幅指數 (VIX = {vix_val}) 升溫，但你仍有 **{years} 年** 長線滾存期。MPF 基金轉換需時數日且無即時報價，切忌因短期波動恐慌轉換；每月新供款可繼續發揮平均成本法優勢。")
             elif max(acwi_pct, sp_pct, hsi_pct) >= 85:
-                st.info(" **高位再平衡檢視提示** ：有主要市場指數目前處於過去一年 **85% 以上相對高位**。若股票基金因大漲導致實際比重超出目標 5% 以上，可前往「強積金組合一鍵重整」鎖定部分利潤。")
+                st.info("📈 **高位重整檢視提示**：有主要市場指數處於 52 週 **85% 以上相對高位**。若股票基金因大漲導致實際比重超出目標 5% 以上，可前往「強積金組合一鍵重整」鎖定部分利潤。")
             elif min(acwi_pct, sp_pct, hsi_pct) <= 15:
-                st.info(" **低位水位客觀提示** ：有主要市場指數目前處於過去一年 **15% 以下的相對低位區間**。長線供款人切忌在低位盲目將股票基金轉為保守基金「鎖死虧損」，每月定額供款在低位反而能吸納更多基金單位。")
+                st.info("❄️ **低位區間客觀提示**：有主要市場指數目前處於 52 週 **15% 以下的相對低位區間**。長線供款人宜避免在低位盲目將股票基金轉為保守基金「鎖死虧損」，每月定額供款在低位反而能吸納更多基金單位。")
             else:
-                st.success(" **市場狀態平穩**：目前主要市場波幅處於常態區間，建議維持既定投資紀律，每半年定期檢視一次組合比重偏離度即可。")
+                st.success("✅ **市場狀態平穩**：目前主要市場波幅處於常態區間，建議維持既定投資紀律，每半年定期檢視一次組合比重偏離度即可。")
 
             st.markdown("""
 
-            | 市場水位區間 | 現有結餘紀律參考 | 每月新供款紀律參考 |
-            | :--- | :--- | :--- |
-            | ** 相對低位（<25% 水位）** | 避免情緒化「低位割肉」轉入保守基金 | 維持買入股票/混合基金，發揮平均成本法吸納平貨 |
-            | ** 常態區間（25%–75% 水位）** | 維持原定資產配置，無需頻繁轉換 | 按原定目標比例繼續定額供款 |
-            | ** 相對高位（>75% 水位）** | 若股票佔比超標 >5%，可用 Rebalance 鎖定部分利潤 | 若距離退休不足 5 年，可逐步提高債券/DIS 比重 |
-            """)
+| 52 週區間位置 | 現有結餘紀律參考 | 每月新供款紀律參考 |
+| :--- | :--- | :--- |
+| **相對低位（< 25%）** | 避免情緒化於低位將股票基金轉入保守基金 | 維持買入股票或混合資產基金，發揮平均成本法吸納單位 |
+| **常態區間（25% – 75%）** | 維持原定資產配置比重，無需頻繁轉換 | 按原定目標比重繼續定額供款 |
+| **相對高位（> 75%）** | 若股票佔比超標逾 5%，可透過組合重整鎖定部分利潤 | 若距離退休不足 5 年，可逐步提高債券或 DIS 基金比重 |
+""")
 
-        # 5. 新增：頁內明文數據定義與基準說明註釋（不藏在 help 氣泡裡）
+        # 5. 統一字體大小的明文註釋卡片（移除導致字體縮小的 code 標籤，全部統一為 14px）
         with st.container(border=True):
-            st.markdown("##### 指標計算公式與基準代表性說明（閱讀註釋）")
+            st.markdown("##### 📌 指標計算公式與基準代表性說明")
             st.markdown("""
-            <div style="font-size: 13.5px; line-height: 1.75; color: var(--text-color); opacity: 0.9;">
-            <ul>
-                <li><b>「過去 1 年水位 (%)」是如何計算的？</b><br>
-                採用金融市場標準的 <b>52 週價格區間位置公式</b>：<code>(最新收市價 － 過去1年最低點) ÷ (過去1年最高點 － 過去1年最低點) × 100%</code>。0% 代表處於近一年最低位，100% 代表近一年最高位。<i>（註：此指標僅衡量過去 12 個月的相對價格位置，並非全歷史市盈率估值。）</i></li>
-                <li><b>為何選用這三個市場基準？</b><br>
-                • <b>環球股市 (MSCI 基準)</b>：採用 <code>ACWI</code>（MSCI 全球市場指數 ETF），涵蓋發達及新興市場，對應全港「環球股票基金」及「DIS 核心累積基金」股票部分。<br>
-                • <b>美股 (標普500)</b>：採用 <code>^GSPC</code>（S&P 500 指數），涵蓋美國 500 大上市公司，對應全港「北美股票基金」。<br>
-                • <b>港股 (恒生指數)</b>：採用 <code>^HSI</code>（恒生指數），作為香港大型藍籌股的核心風向標，對應「香港股票基金」。</li>
+            <div style="font-size: 14px; line-height: 1.8; color: var(--text-color);">
+            <ul style="margin: 0; padding-left: 20px;">
+                <li style="margin-bottom: 8px;"><b>「52 週區間位置 (%)」是如何計算的？</b><br>
+                採用金融市場標準公式：<b>(最新收市價 － 過去 52 週最低點) ÷ (過去 52 週最高點 － 過去 52 週最低點) × 100%</b>。0% 代表處於近一年最低位，100% 代表近一年最高位。<i>（註：此指標僅衡量過去 12 個月的相對價格位置，並非全歷史市盈率估值。）</i></li>
+                <li style="margin-bottom: 8px;"><b>為何選用這三個市場基準？</b><br>
+                • <b>環球股市 (MSCI 基準)</b>：採用 ACWI（MSCI 全球市場指數 ETF），涵蓋發達及新興市場，對應全港「環球股票基金」及「DIS 核心累積基金」股票部分。<br>
+                • <b>美股 (標普500)</b>：採用 S&P 500 指數（^GSPC），涵蓋美國 500 大上市公司，對應全港「北美股票基金」。<br>
+                • <b>港股 (恒生指數)</b>：採用恒生指數（^HSI），作為香港大型藍籌股的核心風向標，對應「香港股票基金」。</li>
                 <li><b>基準局限性提醒</b>：恒生指數主要反映香港大型藍籌表現，並未涵蓋全部中小型港股或內地 A 股；個別 MPF 成分基金的實際持倉及基準（如富時強積金香港指數或 MSCI 中國指數）可能與上述大盤指數存在差異。</li>
             </ul>
             </div>
