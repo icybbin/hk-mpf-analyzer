@@ -195,6 +195,7 @@ with tab2:
     st.dataframe(plot_df.drop(columns=["狀態"]).sort_values("5年年率化回報(%)", ascending=False), use_container_width=True, hide_index=True)
 
 # ================= 分頁 3：一鍵再平衡計算器 =================
+    st.info("💡 **什麼是強積金重整 (Rebalance)？** 當某隻基金大漲導致佔比過高時，透過「轉出（減持）漲多的基金 ➔ 轉入（增持）落後的基金」，自動實現高賣低買並控制風險。*(對應宏利 App 內的「基金轉換」功能)*")
 with tab3:
     st.subheader("MPF 強積金組合一鍵重整計算器")
     st.write("直接在下方表格修改你目前各隻基金的**現有金額**與你心目中的**目標比例**，系統自動計算買賣指令：")
