@@ -5,7 +5,7 @@ link: [https://hk-mpf-analyzer.streamlit.app/]
 
 ---
 
-## English Documentation
+## English version
 
 ### 💡 Motivation & Product Vision
 
@@ -73,7 +73,7 @@ streamlit run app.py
 
 ---
 
-## 繁體中文說明
+## 繁中版本
 
 ### 💡 專案緣起與設計初心
 
