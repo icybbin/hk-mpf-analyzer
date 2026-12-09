@@ -749,7 +749,8 @@ with tab5:
         avail_charts = [k for k in ["環球股市 (MSCI 基準)", "美股 (標普500)", "港股 (恒生指數)"] if k in mkt_data and "history" in mkt_data[k]]
         if avail_charts:
             with st.container(border=True):
-                sel_chart = st.radio(" 查看過去52週收市走勢及200天移動平均線：", avail_charts, horizontal=True)
+                st.markdown("##### 📈 查看過去 52 週收市走勢及 200 天移動平均線：")
+                sel_chart = st.radio("選擇走勢圖表", avail_charts, horizontal=True, label_visibility="collapsed")
                 hist_df = mkt_data[sel_chart]["history"].copy()
                 hist_df["200天移動平均線"] = hist_df["Close"].rolling(window=200, min_periods=20).mean()
 
