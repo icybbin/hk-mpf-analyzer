@@ -6,7 +6,7 @@ from core.calculator import load_mpf_data, simulate_mpf_growth, calculate_rebala
 
 st.set_page_config(page_title="HK MPF 全港強積金數據分析儀", page_icon="📊", layout="wide")
 
-st.title("📊 香港強積金表現及組合分析")
+st.title("香港強積金表現及組合分析")
 
 # 使用新版 Streamlit 官方 st.html 注入立體半框頁籤樣式
 st.html("""
