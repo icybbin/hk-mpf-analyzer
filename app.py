@@ -49,6 +49,21 @@ st.html("""
     [data-baseweb="tab-highlight"] {
         display: none !important;
     }
+        /* 所有帶邊框卡片容器：基礎過渡動畫 */
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        border-radius: 10px !important;
+        border: 1px solid rgba(255, 255, 255, 0.14) !important;
+        background-color: rgba(255, 255, 255, 0.02) !important;
+        transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+    }
+    /* 鼠標懸停 (Hover) 時：邊框標亮 + 微幅上浮 + 柔和發光陰影 */
+    [data-testid="stVerticalBlockBorderWrapper"]:hover {
+        border-color: rgba(239, 85, 59, 0.7) !important;
+        background-color: rgba(255, 255, 255, 0.05) !important;
+        transform: translateY(-3px) !important;
+        box-shadow: 0 8px 24px rgba(239, 85, 59, 0.18), 0 2px 8px rgba(0, 0, 0, 0.4) !important;
+    }
+
 </style>
 """)
 
@@ -493,42 +508,56 @@ with tab4:
 
 # ================= 分頁 5：MPF 實戰百科與操作指南 =================
 with tab5:
-    st.subheader("香港強積金(MPF)小科普——看懂數據背後的規則")
-    st.caption("整理自香港積金局(MPFA)公開指引，助你更好了解如何在合規框架下管理個人強積金戶口")
+    st.markdown("#### 香港強積金 (MPF) 小科普——看懂數據背後的規則")
+    st.caption("整理自香港積金局 (MPFA) 公開指引，助你了解如何在合規框架下管理個人強積金戶口。")
+    st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
 
-    col_edu1, col_edu2 = st.columns(2)
+    col_edu1, col_edu2 = st.columns(2, gap="medium")
     with col_edu1:
         with st.container(border=True):
-            st.markdown("#### (1) 什麼是基金開支比率 (FER)？")
-            st.write("""
-            * **白話解釋**：受託人每年從你基金資產中扣除的「總管理費與行政開支百分比」。
-            * **扣費方式**：無需另外交錢，系統會**每日按比例在基金單位價格（淨值）中自動扣除**，因此你看到的基金回報率已經是扣費後的淨表現。
-            * **為什麼重要**：收費每年確定扣除，長線20–30年複利下，1%的費率差距可導致最終退休金相差數十萬港元。
-            """)
+            st.markdown("**1️⃣ 什麼是基金開支比率 (FER)？**")
+            st.markdown("""
+            <div style="font-size: 13.5px; line-height: 1.65; color: #d0d0d0; padding-top: 4px;">
+            • <b>白話解釋</b>：受託人每年從資產中扣除的總管理費與行政開支百分比。<br>
+            • <b>扣費方式</b>：每日按比例在基金單位價格中自動扣除，官方公佈的回報率已反映扣費後表現。<br>
+            • <b>長線影響</b>：收費每年確定扣除，20–30 年複利下 1% 費率差距可令退休金相差數十萬港元。
+            </div>
+            """, unsafe_allow_html=True)
+
+        st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
 
         with st.container(border=True):
-            st.markdown("#### (2) 什麼是「預設投資策略 (DIS/懶人基金)」？")
-            st.write("""
-            * **法例保障**：積金局規定所有受託人必須提供DIS，並設有**法定收費上限0.95%**（管理費上限0.75% + 經常性實付開支上限0.2%）。
-            * **自動降風險機制**：50歲前100%投資於較高風險的「核心累積基金」（約60%環球股票 + 40%債券）；50歲起每年自動逐步調高「65歲後基金」比例，隨年齡增長自動鎖定利潤。
-            """)
+            st.markdown("**2️⃣ 什麼是「預設投資策略 (DIS / 懶人基金)」？**")
+            st.markdown("""
+            <div style="font-size: 13.5px; line-height: 1.65; color: #d0d0d0; padding-top: 4px;">
+            • <b>法例上限</b>：積金局規定所有受託人必須提供 DIS，總收費上限為 <b>0.95%</b>（管理費 0.75% + 實付開支 0.2%）。<br>
+            • <b>自動降風險</b>：50 歲前 100% 投資於「核心累積基金」（約 60% 股 / 40% 債）；50 歲起每年自動調高「65歲後基金」比例以鎖定回報。
+            </div>
+            """, unsafe_allow_html=True)
 
     with col_edu2:
         with st.container(border=True):
-            st.markdown("#### (3) 發現受託人收費太貴，我可以隨時轉走嗎？")
-            st.write("""
-            * **僱員自選安排（俗稱「MPF 半自由行」）**：每年可將現職戶口中 **「僱員強制性供款」** 累積的結餘，一筆過轉移至自己心儀的受託人（每年限一次），但**僱主供款部分**在職期間不可轉走。
-            * **個人帳戶（舊公司戶口）**：轉工後留下的舊公司MPF帳戶，**僱主及僱員部分100%隨時可自由整合**至任何低收費受託人。
-            * **受託人內部轉換**：若不想轉受託人，可隨時在現有受託人App內免費進行「基金轉換」（例如轉入該受託人旗下的DIS基金以降低開支）。
-            """)
+            st.markdown("**3️⃣ 發現受託人收費太貴，可以隨時轉走嗎？**")
+            st.markdown("""
+            <div style="font-size: 13.5px; line-height: 1.65; color: #d0d0d0; padding-top: 4px;">
+            • <b>MPF 半自由行（僱員自選安排）</b>：每年可將現職戶口中<b>「僱員強制性供款」</b>結餘一筆過轉至其他受託人（限一次）；<b>僱主供款</b>在職期間不可轉走。<br>
+            • <b>個人帳戶（舊公司戶口）</b>：轉工後的舊帳戶（僱主及僱員部分）100% 隨時可自由整合至低收費受託人。<br>
+            • <b>內部基金轉換</b>：若不轉受託人，可隨時在現有受託人 App 免費轉換至旗下低收費基金。
+            </div>
+            """, unsafe_allow_html=True)
+
+        st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
 
         with st.container(border=True):
-            st.markdown("#### (4) 供款上限與提取年齡速查")
-            st.write("""
-            * **強制性供款**：僱主與僱員各供有關入息的 **5%**；月入 HK$30,000 或以上，雙方各自供款上限為 **HK$1,500**（合共每月 **HK$3,000**）。
-            * **可扣稅自願性供款 (TVC)**：每年最高 **HK$60,000** 免稅額（與合資格延期年金共享上限）。
-            * **提取年齡**：一般須年滿 **65 歲**（若年滿 60 歲並聲明永久終止受僱，亦可申請提早提取）。
-            """)
+            st.markdown("**4️⃣ 供款上限與提取年齡速查**")
+            st.markdown("""
+            <div style="font-size: 13.5px; line-height: 1.65; color: #d0d0d0; padding-top: 4px;">
+            • <b>強制性供款</b>：僱主與僱員各供入息 <b>5%</b>；月入 HK$30,000 或以上，雙方各自上限為 <b>HK$1,500</b>（合共每月 HK$3,000）。<br>
+            • <b>可扣稅自願性供款 (TVC)</b>：每年最高 <b>HK$60,000</b> 免稅額（與合資格延期年金共享）。<br>
+            • <b>提取年齡</b>：一般須年滿 <b>65 歲</b>（年滿 60 歲並聲明永久終止受僱亦可申請提早提取）。
+            </div>
+            """, unsafe_allow_html=True)
+
 
 # 網頁最底部：標準合規免責聲明
 st.divider()
