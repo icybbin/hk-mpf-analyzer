@@ -68,7 +68,7 @@ with st.sidebar:
         "https://mfp.mpfa.org.hk/tch/mpp_index.jsp",
         use_container_width=True
     )
-    with st.expander("如何下載最新官方報表？）", expanded=False):
+    with st.expander("如何下載最新官方報表？", expanded=False):
         st.markdown("""
         1. 點擊上方按鈕進入積金局基金平台，選擇 **「基金資訊表」**；
         2. 點擊頁面右側 **「下載/列印」**；
