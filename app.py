@@ -65,14 +65,14 @@ with st.sidebar:
     # 新增：積金局官網一鍵跳轉按鈕與 3 步操作提示
     st.link_button(
         "🔗 前往積金局強積金基金平台",
-        "https://mpfa.org.hk",
+        "https://mfp.mpfa.org.hk/tch/mpp_index.jsp",
         use_container_width=True
     )
-    with st.expander("📖 如何下載最新官方報表？（3 步）", expanded=False):
+    with st.expander("如何下載最新官方報表？）", expanded=False):
         st.markdown("""
-        1. 點擊上方按鈕進入積金局平台，選擇 **「基金資訊表」**。
-        2. 不用篩選，直接按 **「搜尋」** 顯示全港所有註冊基金。
-        3. 點擊表格右上角 **「匯出 / 下載 Excel」**，再拖入上方框內即可自動更新。
+        1. 點擊上方按鈕進入積金局基金平台，選擇 **「基金資訊表」**；
+        2. 點擊頁面右側 **「下載/列印」**；
+        3. 將csv文件拖入上方框內即可自動更新。
         """)
 
 # 決定數據來源（優先使用用戶上傳的官方最新檔案）
