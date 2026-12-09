@@ -125,6 +125,15 @@ st.html("""
     [data-baseweb="tab-highlight"] {
         display: none !important;
     }
+    /* 標亮左上角側邊欄展開按鈕 (>>)，讓手機用戶一眼看得到 */
+    [data-testid="stSidebarCollapsedControl"] {
+        background-color: rgba(239, 85, 59, 0.15) !important;
+        border: 1.5px solid #EF553B !important;
+        border-radius: 8px !important;
+        padding: 2px 6px !important;
+        margin-top: 4px !important;
+        margin-left: 4px !important;
+    }
 </style>
 """)
 
@@ -198,6 +207,14 @@ with st.sidebar:
     # 獲取所選基金的真實數據
     my_fund = trustee_funds[trustee_funds["基金名稱"] == selected_fund_name].iloc[0]
     st.info(f"**基金類別**：{my_fund['基金類別']}\n\n**真實收費 (FER)**：{my_fund['FER(%)']}%\n\n**5年年率化回報**：{my_fund['5年年率化回報(%)']}%")
+
+# 在正文分頁上方加入醒目引導提示條，防止新手忽略左側邊欄
+st.markdown(f"""
+<div style="background-color: var(--secondary-background-color); border: 1px solid rgba(239, 85, 59, 0.45); border-left: 5px solid #EF553B; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; color: var(--text-color); line-height: 1.6;">
+    👈 <b>新手使用提示：請點擊左上角 <code>&gt;&gt;</code> 打開側邊欄，輸入你的個人資料以開始試算</b><br>
+    <span style="opacity: 0.85; font-size: 13px;"> <b>當前試算條件</b>：{current_age}歲（距65歲還有 <b>{years}年</b>）｜現有結餘 <b>HK${initial_bal:,.0f}</b>｜月供 <b>HK${monthly_pmt:,.0f}</b>｜持有：<b>【{selected_trustee}】{selected_fund_name}</b></span>
+</div>
+""", unsafe_allow_html=True)
 
 # 建立三大功能分頁
 tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
