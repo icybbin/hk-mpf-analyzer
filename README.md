@@ -1,9 +1,61 @@
 # 📊 香港強積金表現及組合分析 | HK MPF Performance & Portfolio Analyzer
 link:https://hk-mpf-analyzer.streamlit.app/
 
-> **[繁體中文說明](#繁體中文說明) | [English Documentation](#english-documentation)**
+> **[English Documentation](#english-documentation) | [繁體中文說明](#繁體中文說明)**  
+
+--
+
+## English Documentation
+
+### 💡 Motivation & Product Vision
+
+In Hong Kong, the Mandatory Provident Fund (MPF) represents one of the largest long-term retirement assets for the working population. However, through personal experience managing MPF accounts and observing peers, several structural pain points stood out:
+
+1. **Fragmented Information**: Fund Expense Ratios (FER), trustee schemes, and historical performance data are scattered across official platforms and individual fund fact sheets, making cross-trustee comparisons difficult for everyday employees.
+2. **Passive Participation & Lack of Accessible Guidance**: Most employees simply accept the default scheme arranged by their employers and rarely consult licensed MPF intermediaries. Many remain unaware of high management fees eroding their returns or lack a beginner-friendly entry point to understand MPF mechanics.
+3. **Underestimated Compounding Fee Drag**: A 0.8%–1.0% difference in annual management fees seems negligible in a single year, yet over a 20- to 30-year horizon, compounding fee drag can cost hundreds of thousands of Hong Kong dollars.
+
+Originally built as a personal tool to evaluate **Manulife** and peer trustee funds, this project evolved into an **all-in-one, open-source MPF analytics and educational web app** designed to empower everyday users with transparent data, instant compounding simulations, and actionable portfolio rebalancing.
 
 ---
+
+### ✨ Key Design Principles (User-Centric UX)
+
+* **Zero AI Latency, 100% Deterministic Financial Math**: Built entirely on `NumPy-Financial` and `Pandas` rather than generative AI, guaranteeing millisecond-level calculation precision and instant slider responsiveness without hallucinations.
+* **Age-Driven Horizon Modeling**: Users simply input their **Current Age**, and the engine automatically calculates the remaining compounding horizon until the statutory MPF withdrawal age of **65**.
+* **Dual-Mode Scientific Comparison**:
+  * **Mode A (Same-Market Assumption)**: Locks gross market return across both funds to isolate the pure, deterministic impact of FER differences over time.
+  * **Mode B (5-Year Actual Annualized Return)**: Uses geometric mean annualized returns (CAGR) derived from official MPFA calendar-year figures to test whether an active manager's performance justifies higher fees.
+* **Actionable Switching Export**: Calculates exact rebalancing amounts alongside **percentage-to-switch figures (%)** tailored to trustee mobile apps (e.g., Manulife App), complete with one-click UTF-8 CSV export.
+* **Contextual Micro-Education**: Integrates inline tooltips (`help`) and a dedicated 8-card MPF knowledge hub explaining `FER`, `DIS`, `Employee Choice Arrangement (ECA)`, and `eMPF` consolidation in plain language.
+
+---
+
+### 🚀 Five Core Modules
+
+1. **⚔️ Single-Fund Fee & Performance Comparison**: Covers **446 registered constituent funds across all 11 HK trustees** (with built-in smart parser supporting direct uploads of official MPFA `Fund_Information_Table_result.xlsx` files). Breaks down projected balances into **Total Principal Contributed** vs. **Projected Compounding Returns**.
+2. **🎯 Four-Quadrant Peer Scatter Plot**: Visualizes all funds within the same asset class by *5-Year Annualized Return vs. FER (%)*, highlighting the user's selected fund against market averages.
+3. **⚖️ One-Click Portfolio Rebalance Calculator**: Multi-select funds under a trustee, apply one-click strategy presets (*Aggressive / Balanced / Conservative*), compute **Weighted Average FER**, and export switching instructions.
+4. **📊 Objective Trustee Statistical Overview**: Aggregates average FER and 5-year annualized returns across all 11 trustees, segmented by asset class (*Equity / Mixed Assets / Bond & Money Market*) to ensure fair apples-to-apples comparisons.
+5. **📖 MPF Practical Encyclopedia**: Interactive card-based guide summarizing MPFA rules on fee structures, DIS de-risking, ECA semi-portability, eMPF account consolidation, and TVC tax deductions.
+
+---
+
+### 🛠️ Tech Stack & Quick Start
+
+* **UI & Visualization**: `Streamlit` + `Plotly` (Custom CSS folder-style tabs and interactive hover cards)
+* **Financial & Data Engine**: `Pandas`, `NumPy`, `NumPy-Financial`, `OpenPyXL`
+
+```bash
+git clone https://github.com
+cd hk-mpf-analyzer
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+---
+
+--
 
 ## 繁體中文說明
 
@@ -65,59 +117,6 @@ pip install -r requirements.txt
 # 3. 啟動本地網頁
 streamlit run app.py
 ```
-
----
-
-## English Documentation
-
-### 💡 Motivation & Product Vision
-
-In Hong Kong, the Mandatory Provident Fund (MPF) represents one of the largest long-term retirement assets for the working population. However, through personal experience managing MPF accounts and observing peers, several structural pain points stood out:
-
-1. **Fragmented Information**: Fund Expense Ratios (FER), trustee schemes, and historical performance data are scattered across official platforms and individual fund fact sheets, making cross-trustee comparisons difficult for everyday employees.
-2. **Passive Participation & Lack of Accessible Guidance**: Most employees simply accept the default scheme arranged by their employers and rarely consult licensed MPF intermediaries. Many remain unaware of high management fees eroding their returns or lack a beginner-friendly entry point to understand MPF mechanics.
-3. **Underestimated Compounding Fee Drag**: A 0.8%–1.0% difference in annual management fees seems negligible in a single year, yet over a 20- to 30-year horizon, compounding fee drag can cost hundreds of thousands of Hong Kong dollars.
-
-Originally built as a personal tool to evaluate **Manulife** and peer trustee funds, this project evolved into an **all-in-one, open-source MPF analytics and educational web app** designed to empower everyday users with transparent data, instant compounding simulations, and actionable portfolio rebalancing.
-
----
-
-### ✨ Key Design Principles (User-Centric UX)
-
-* **Zero AI Latency, 100% Deterministic Financial Math**: Built entirely on `NumPy-Financial` and `Pandas` rather than generative AI, guaranteeing millisecond-level calculation precision and instant slider responsiveness without hallucinations.
-* **Age-Driven Horizon Modeling**: Users simply input their **Current Age**, and the engine automatically calculates the remaining compounding horizon until the statutory MPF withdrawal age of **65**.
-* **Dual-Mode Scientific Comparison**:
-  * **Mode A (Same-Market Assumption)**: Locks gross market return across both funds to isolate the pure, deterministic impact of FER differences over time.
-  * **Mode B (5-Year Actual Annualized Return)**: Uses geometric mean annualized returns (CAGR) derived from official MPFA calendar-year figures to test whether an active manager's performance justifies higher fees.
-* **Actionable Switching Export**: Calculates exact rebalancing amounts alongside **percentage-to-switch figures (%)** tailored to trustee mobile apps (e.g., Manulife App), complete with one-click UTF-8 CSV export.
-* **Contextual Micro-Education**: Integrates inline tooltips (`help`) and a dedicated 8-card MPF knowledge hub explaining `FER`, `DIS`, `Employee Choice Arrangement (ECA)`, and `eMPF` consolidation in plain language.
-
----
-
-### 🚀 Five Core Modules
-
-1. **⚔️ Single-Fund Fee & Performance Comparison**: Covers **446 registered constituent funds across all 11 HK trustees** (with built-in smart parser supporting direct uploads of official MPFA `Fund_Information_Table_result.xlsx` files). Breaks down projected balances into **Total Principal Contributed** vs. **Projected Compounding Returns**.
-2. **🎯 Four-Quadrant Peer Scatter Plot**: Visualizes all funds within the same asset class by *5-Year Annualized Return vs. FER (%)*, highlighting the user's selected fund against market averages.
-3. **⚖️ One-Click Portfolio Rebalance Calculator**: Multi-select funds under a trustee, apply one-click strategy presets (*Aggressive / Balanced / Conservative*), compute **Weighted Average FER**, and export switching instructions.
-4. **📊 Objective Trustee Statistical Overview**: Aggregates average FER and 5-year annualized returns across all 11 trustees, segmented by asset class (*Equity / Mixed Assets / Bond & Money Market*) to ensure fair apples-to-apples comparisons.
-5. **📖 MPF Practical Encyclopedia**: Interactive card-based guide summarizing MPFA rules on fee structures, DIS de-risking, ECA semi-portability, eMPF account consolidation, and TVC tax deductions.
-
----
-
-### 🛠️ Tech Stack & Quick Start
-
-* **UI & Visualization**: `Streamlit` + `Plotly` (Custom CSS folder-style tabs and interactive hover cards)
-* **Financial & Data Engine**: `Pandas`, `NumPy`, `NumPy-Financial`, `OpenPyXL`
-
-```bash
-git clone https://github.com
-cd hk-mpf-analyzer
-pip install -r requirements.txt
-streamlit run app.py
-```
-
----
-
 ### ⚖️ Disclaimer / 免責聲明
 
 This application is developed solely for personal data analysis, financial simulation, and educational purposes based on publicly available data from the Mandatory Provident Fund Schemes Authority (MPFA). It does not constitute any offer, solicitation, or regulated investment advice regarding any MPF scheme or constituent fund. Past performance is not indicative of future results.
