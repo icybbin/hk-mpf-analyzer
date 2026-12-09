@@ -10,6 +10,52 @@ st.title("香港強積金表現及組合分析")
 
 st.html("""
 <style>
+    /* ================= 手機端專屬響應式緊湊排版 (螢幕寬度 <= 768px) ================= */
+    @media (max-width: 768px) {
+        /* 1. 縮小頂部網頁主標題，避免在手機上折成三行 */
+        h1 {
+            font-size: 1.55rem !important;
+            line-height: 1.3 !important;
+        }
+        /* 2. 縮小各分頁副標題 */
+        h2, h3 {
+            font-size: 1.15rem !important;
+        }
+        /* 3. 縮小立體半框頁籤的內邊距與字體，讓手機橫向滑動更輕巧 */
+        [role="tab"] {
+            padding: 6px 12px !important;
+        }
+        [role="tab"] p {
+            font-size: 13.5px !important;
+        }
+        /* 4. 縮小透明數據卡裡的大數字，避免金額過長被截斷 */
+        [data-testid="stMetricValue"] {
+            font-size: 1.45rem !important;
+        }
+        [data-testid="stMetricLabel"] p {
+            font-size: 13px !important;
+        }
+        /* 5. 緊湊化第 5 分頁實戰百科卡片的內邊距與字體 */
+        .mpf-card {
+            padding: 14px 16px 16px 16px !important;
+            margin-bottom: 12px !important;
+        }
+        .mpf-card-title {
+            font-size: 14.5px !important;
+            margin-bottom: 8px !important;
+        }
+        .mpf-card-body {
+            font-size: 12.5px !important;
+            line-height: 1.6 !important;
+        }
+        /* 6. 收緊手機端主畫面的左右邊距，增加內容顯示寬度 */
+        .block-container {
+            padding-left: 1rem !important;
+            padding-right: 1rem !important;
+            padding-top: 2rem !important;
+        }
+    }
+    
     /* 分頁列整體底部邊框線（自動適應深淺模式） */
     [role="tablist"] {
         gap: 8px !important;
