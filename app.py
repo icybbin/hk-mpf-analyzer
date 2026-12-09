@@ -741,9 +741,9 @@ with tab5:
                                 {"range": (75, 100), "color": "rgba(231, 111, 81, 0.14)"}
                             ],
                         }
-                    ))
-                    fig_g.update_layout(height=210, margin=dict(l=15, r=15, t=58, b=10))
-                    st.plotly_chart(fig_g, use_container_width=True)
+                     ))
+                     fig_g.update_layout(height=210, margin=dict(l=15, r=15, t=58, b=10))
+                     st.plotly_chart(fig_g, use_container_width=True)
 
 
         # 3. 過去 1 年收市走勢及 200 天移動平均線
