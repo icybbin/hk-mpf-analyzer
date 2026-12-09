@@ -334,15 +334,37 @@ with tab3:
     else:
         st.write("2. 請在下方表格輸入各隻基金的**現有結餘 (HK$)** 與**目標比重 (%)**：")
         
+                # 新增：參考配置範本選擇器（協助新手快速設定目標比重）
+        preset_strategy = st.radio(
+            "💡 參考配置策略範本（可一鍵自動分配目標比重，亦可在下方表格手動微調）：",
+            ["自訂平均分配", "進取型（首隻 80% / 其餘均分 20%｜適合 35 歲以下）", "均衡型（首隻 60% / 其餘均分 40%｜適合 35-50 歲）", "穩健型（首隻 30% / 其餘均分 70%｜適合 50 歲以上）"],
+            horizontal=True,
+            help="一般理財原則：距離 65 歲退休年期愈長，承受波動能力愈高，股票型基金比重可較高；臨近退休則應逐步提高債券或保守基金比重以鎖定回報。"
+        )
+
         portfolio_base = trustee_funds[trustee_funds["基金名稱"].isin(selected_portfolio_funds)][["基金名稱", "基金類別", "FER(%)"]].copy()
         
+        # 確保表格順序與用戶在多選框點選的順序一致（第一隻即為用戶最先選的核心基金）
+        portfolio_base["排序"] = portfolio_base["基金名稱"].apply(lambda x: selected_portfolio_funds.index(x))
+        portfolio_base = portfolio_base.sort_values("排序").drop(columns=["排序"]).reset_index(drop=True)
+        
         n_funds = len(portfolio_base)
-        default_amts = [90000] + [30000] * (n_funds - 1) if n_funds > 1 else [150000]
+        default_amts = [30000] + [10000] * (n_funds - 1) if n_funds > 1 else [initial_bal]
+        
         if n_funds == 1:
             default_pcts = [100.0]
         else:
-            rem_pct = round(40.0 / (n_funds - 1), 1)
-            default_pcts = [60.0] + [rem_pct] * (n_funds - 1)
+            if "進取型" in preset_strategy:
+                first_pct = 80.0
+            elif "均衡型" in preset_strategy:
+                first_pct = 60.0
+            elif "穩健型" in preset_strategy:
+                first_pct = 30.0
+            else:
+                first_pct = round(100.0 / n_funds, 1)
+            
+            rem_pct = round((100.0 - first_pct) / (n_funds - 1), 1)
+            default_pcts = [first_pct] + [rem_pct] * (n_funds - 1)
             default_pcts[-1] = round(100.0 - sum(default_pcts[:-1]), 1)
 
         portfolio_base["現有金額(HK$)"] = default_amts
@@ -354,8 +376,8 @@ with tab3:
             hide_index=True,
             disabled=["基金名稱", "基金類別", "FER(%)"],
             column_config={
-                "現有金額(HK$)": st.column_config.NumberColumn("現有結餘 (HK$)", min_value=0, step=1000, required=True),
-                "目標比例(%)": st.column_config.NumberColumn("目標比重 (%)", min_value=0.0, max_value=100.0, step=5.0, required=True),
+                "現有金額(HK$)": st.column_config.NumberColumn("現有結餘 (HK$)", min_value=0, step=1000, required=True, help="輸入你目前在受託人帳戶內該隻基金的實際結餘"),
+                "目標比例(%)": st.column_config.NumberColumn("目標比重 (%)", min_value=0.0, max_value=100.0, step=5.0, required=True, help="設定你期望該隻基金佔總組合的百分比（所有基金總和須為 100%）"),
             }
         )
 
