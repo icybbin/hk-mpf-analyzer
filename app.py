@@ -55,10 +55,9 @@ with st.sidebar:
 tab1, tab2, tab3 = st.tabs([
     " 1. 我的基金 vs 全港同類冠軍",
     " 2. 全港基金性價比散點圖",
-    " 3. 資產配置一鍵再平衡"
+    " 3. 強積金組合一鍵重整"
 ])
 
-# ================= 分頁 1：真實基金收費對決 =================
 # ================= 分頁 1：真實基金收費對決 =================
 with tab1:
     st.subheader(f" {selected_trustee}《{selected_fund_name}》表現與收費實測")
@@ -87,11 +86,11 @@ with tab1:
             label_visibility="collapsed"
         )
     with col_ctrl2:
-        st.markdown("#### 2. 選擇回報率計算基準：")
+        st.markdown("#### 2. 選擇回報計算基準：")
         sim_mode = st.radio(
             "2. 選擇回報率計算基準",
-            ["模式 A：同市場公平假設（隔離純管理費差距）",
-             "模式 B：各自真實 5 年歷史年率化回報（含經理人表現）"],
+            ["模式 A：同市場假設（純比較管理費開支差距）",
+             "模式 B：過往 5 年實際年率化回報（反映基金經理表現）"],
             horizontal=False,
             label_visibility="collapsed"
         )
@@ -145,12 +144,12 @@ with tab1:
     
     if "模式 A" in sim_mode:
         if diff_val > 0:
-            m3.metric("純因管理費較高少賺了", f"-HK${diff_val:,.0f}", "同市場表現下建議轉向低收費", delta_color="inverse")
+            m3.metric("因基金開支較高而少賺", f"-HK${diff_val:,.0f}", "建議考慮整合或轉移至低收費基金", delta_color="inverse")
         else:
             m3.metric("管理費成本優勢", f"+HK${abs(diff_val):,.0f}", "你已持有該類別最低收費基金！")
     else:
         if diff_val > 0:
-            m3.metric("按歷史戰績推演落後", f"-HK${diff_val:,.0f}", "高收費未能轉化為超額回報", delta_color="inverse")
+            m3.metric("按歷史戰績推演落後", f"-HK${diff_val:,.0f}", "高開支未能跑贏同類低收費基金", delta_color="inverse")
         else:
             m3.metric("按歷史戰績推演領先", f"+HK${abs(diff_val):,.0f}", "該基金歷史表現成功跑贏對手！")
 
@@ -197,7 +196,7 @@ with tab2:
 
 # ================= 分頁 3：一鍵再平衡計算器 =================
 with tab3:
-    st.subheader("MPF 資產配置一鍵再平衡計算器")
+    st.subheader("MPF 強積金組合一鍵重整計算器")
     st.write("直接在下方表格修改你目前各隻基金的**現有金額**與你心目中的**目標比例**，系統自動計算買賣指令：")
 
     # 預設給出用戶當前受託人的前3隻基金作為範例組合
@@ -223,7 +222,7 @@ with tab3:
     if total_pct != 100:
         c2.error(f"⚠️ 目標比例總和目前為 **{total_pct}%**，請調整至剛好 **100%**！")
     else:
-        c2.success("✅ 目標比例總和剛好為 100%，下方已生成調倉指令：")
+        c2.success("✅ 目標比例總和剛好為 100%，下方已生成基金轉換指示：")
 
     st.dataframe(
         res_df[["基金名稱", "現有金額(HK$)", "現有比例(%)", "目標比例(%)", "目標金額(HK$)", "操作建議"]],
