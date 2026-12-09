@@ -135,20 +135,41 @@ with tab1:
     else:
         default_gross = 2.5
 
-    col_ctrl1, col_ctrl2 = st.columns(2)
+       col_ctrl1, col_ctrl2 = st.columns(2)
     with col_ctrl1:
         st.markdown("#### 1. 選擇對比對象：")
         compare_mode = st.radio(
-            "1. 選擇對比對象",
-            [f"同類最低收費：{best_fer_fund['受託人']} - {best_fer_fund['基金名稱']} (FER {best_fer_fund['FER(%)']}%)",
-             "香港 DIS 懶人基金法定上限 (FER 0.95%)"],
+            "選擇對比對象",
+            [f"同類最低開支：{best_fer_fund['受託人']} - {best_fer_fund['基金名稱']} (FER {best_fer_fund['FER(%)']}%)",
+             "香港 DIS 懶人基金法定上限 (FER 0.95%)",
+             "自選指定基金（如宏利內部轉換或特定同業基金）"],
             horizontal=False,
             label_visibility="collapsed"
         )
+        
+        # 若用戶選擇「自選指定基金」，則展開下拉選單（優先顯示同受託人及同類別基金方便挑選）
+        custom_target_fund = None
+        if "自選指定基金" in compare_mode:
+            # 排序邏輯：當前受託人基金排最前，其次為同類別基金
+            sorted_candidates = df_funds.copy()
+            sorted_candidates["優先級"] = (
+                (sorted_candidates["受託人"] == selected_trustee).astype(int) * 2 +
+                (sorted_candidates["基金類別"] == my_fund["基金類別"]).astype(int)
+            )
+            sorted_candidates = sorted_candidates.sort_values(["優先級", "FER(%)"], ascending=[False, True])
+            sorted_candidates["顯示名稱"] = sorted_candidates["受託人"] + " - " + sorted_candidates["基金名稱"] + " (FER " + sorted_candidates["FER(%)"].astype(str) + "%)"
+            
+            chosen_label = st.selectbox(
+                "請選擇要對比的目標基金（已優先置頂你所屬受託人及同類基金）：",
+                options=sorted_candidates["顯示名稱"].tolist(),
+                index=1 if len(sorted_candidates) > 1 else 0
+            )
+            custom_target_fund = sorted_candidates[sorted_candidates["顯示名稱"] == chosen_label].iloc[0]
+
     with col_ctrl2:
         st.markdown("#### 2. 選擇回報計算基準：")
         sim_mode = st.radio(
-            "2. 選擇回報率計算基準",
+            "選擇回報計算基準",
             ["模式 A：同市場假設（純比較管理費開支差距）",
              "模式 B：過往 5 年實際年率化回報（反映基金經理表現）"],
             horizontal=False,
@@ -158,7 +179,11 @@ with tab1:
     if "DIS" in compare_mode:
         target_name = "DIS 基準"
         target_fer = 0.95
-        target_hist_ret = 6.5 # DIS 核心累積基金長期參考年化回報
+        target_hist_ret = 6.5
+    elif "自選指定基金" in compare_mode and custom_target_fund is not None:
+        target_name = f"{custom_target_fund['受託人']}-{custom_target_fund['基金名稱'][:10]}"
+        target_fer = float(custom_target_fund["FER(%)"])
+        target_hist_ret = float(custom_target_fund["5年年率化回報(%)"])
     else:
         target_name = f"{best_fer_fund['受託人']}(同類最低)"
         target_fer = float(best_fer_fund["FER(%)"])
