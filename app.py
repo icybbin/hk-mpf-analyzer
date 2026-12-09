@@ -8,52 +8,50 @@ st.set_page_config(page_title="HK MPF 全港強積金數據分析儀", page_icon
 
 st.title("📊 香港強積金表現及組合分析")
 
-# 注入立體半框頁籤 (Folder Tabs) CSS 樣式（適配新版 Streamlit DOM）
-st.markdown("""
+# 使用新版 Streamlit 官方 st.html 注入立體半框頁籤樣式
+st.html("""
 <style>
     /* 分頁列整體底部邊框線 */
-    div[data-baseweb="tab-list"] {
-        gap: 6px !important;
+    [role="tablist"] {
+        gap: 8px !important;
         border-bottom: 2px solid rgba(255, 255, 255, 0.25) !important;
     }
     /* 未選中的分頁：半框圓角設計 + 微灰底色 */
-    button[data-baseweb="tab"] {
+    [role="tab"] {
         background-color: rgba(255, 255, 255, 0.06) !important;
-        border: 1px solid rgba(255, 255, 255, 0.22) !important;
+        border: 1px solid rgba(255, 255, 255, 0.25) !important;
         border-bottom: none !important;
         border-radius: 8px 8px 0px 0px !important;
-        padding: 10px 22px !important;
+        padding: 10px 20px !important;
         color: #cccccc !important;
-        transition: all 0.2s ease !important;
     }
-    button[data-baseweb="tab"] p {
+    [role="tab"] p {
         font-size: 16px !important;
         font-weight: 500 !important;
-        margin: 0 !important;
     }
     /* 滑鼠懸停效果 */
-    button[data-baseweb="tab"]:hover {
-        background-color: rgba(255, 255, 255, 0.14) !important;
+    [role="tab"]:hover {
+        background-color: rgba(255, 255, 255, 0.15) !important;
         color: #ffffff !important;
     }
     /* 當前選中的分頁：高亮半框 + 醒目頂部強調線 */
-    button[data-baseweb="tab"][aria-selected="true"] {
-        background-color: rgba(239, 85, 59, 0.2) !important;
-        border: 1px solid rgba(239, 85, 59, 0.7) !important;
+    [role="tab"][aria-selected="true"] {
+        background-color: rgba(239, 85, 59, 0.22) !important;
+        border: 1px solid rgba(239, 85, 59, 0.75) !important;
         border-top: 3px solid #EF553B !important;
         border-bottom: none !important;
-        color: #ffffff !important;
     }
-    button[data-baseweb="tab"][aria-selected="true"] p {
+    [role="tab"][aria-selected="true"] p {
         font-weight: 700 !important;
         color: #ffffff !important;
     }
-    /* 隱藏 Streamlit 預設的底部細紅線 */
-    div[data-baseweb="tab-highlight"] {
+    /* 隱藏原本的底部細紅線 */
+    [data-baseweb="tab-highlight"] {
         display: none !important;
     }
 </style>
-""", unsafe_allow_html=True)
+""")
+
 
 # 側邊欄最上方：官方真實數據導入區
 with st.sidebar:
