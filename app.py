@@ -341,7 +341,7 @@ with tab3:
     else:
         st.markdown("##### 2. 設定目標比重及輸入現有結餘：")
         
-                # 新增：參考配置範本選擇器（協助新手快速設定目標比重）
+        # 新增：參考配置範本選擇器（協助新手快速設定目標比重）
         preset_strategy = st.radio(
             "參考配置策略範本（可一鍵自動分配目標比重，亦可在下方表格手動微調）：",
             ["自訂平均分配", "進取型", "均衡型", "穩健型"],
@@ -414,7 +414,7 @@ with tab3:
         with c1.container(border=True):
             st.metric("組合總結餘", f"HK${total_amt:,.0f}")
         with c2.container(border=True):
-            st.metric("目前組合加權平均 FER", f"{weighted_fer:.2f}%", "愈低愈慳管理費", delta_color="off")
+            st.metric("目前組合加權平均 FER", f"{weighted_fer:.2f}%", help="按各隻基金結餘比例加權計算，數值愈低愈慳管理費")
         with c3:
             if abs(total_pct - 100.0) > 0.01:
                 st.error(f"⚠️ 目標比重總和目前為 **{total_pct:.1f}%**，請調整至剛好 **100%**！")
