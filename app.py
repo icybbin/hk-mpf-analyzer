@@ -6,7 +6,7 @@ from core.calculator import load_mpf_data, simulate_mpf_growth, calculate_rebala
 
 st.set_page_config(page_title="HK MPF 全港強積金數據分析儀", page_icon="📊", layout="wide")
 
-st.title("📊 香港MPF全港強積金分析儀")
+st.title("全港MPF分析儀")
 
 # 側邊欄最上方：官方真實數據導入區
 with st.sidebar:
