@@ -339,7 +339,7 @@ with tab3:
         # 一鍵匯出 CSV 清單按鈕（使用 utf-8-sig 編碼確保手機/電腦 Excel 打開繁體中文絕不亂碼）
         csv_bytes = export_df.to_csv(index=False).encode("utf-8-sig")
         st.download_button(
-            label="📥 一鍵匯出基金轉換指示清單 (CSV)",
+            label="點此一鍵匯出基金轉換指示清單(CSV)",
             data=csv_bytes,
             file_name=f"MPF_基金轉換指示_{selected_trustee}.csv",
             mime="text/csv",
