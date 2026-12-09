@@ -100,7 +100,8 @@ with st.sidebar:
 tab1, tab2, tab3 = st.tabs([
     " 1. 我的基金 vs 全港同類冠軍",
     " 2. 全港基金性價比散點圖",
-    " 3. 強積金組合一鍵重整"
+    " 3. 強積金組合一鍵重整"，
+    " 4. 各受託人客觀數據概覽"
 ])
 
 # ================= 分頁 1：真實基金收費對決 =================
@@ -240,7 +241,6 @@ with tab2:
     st.dataframe(plot_df.drop(columns=["狀態"]).sort_values("5年年率化回報(%)", ascending=False), use_container_width=True, hide_index=True)
 
 # ================= 分頁 3：一鍵再平衡計算器 =================
-    # ================= 分頁 3：強積金組合一鍵重整計算器 =================
 with tab3:
     st.subheader("強積金組合一鍵重整計算器")
     st.caption("💡 **什麼是強積金重整？**   當某隻基金大漲導致佔比過高時，透過「建議轉出（減持）漲多的基金 ➔ 建議轉入（增持）落後的基金」，自動實現高賣低買並控制風險")
@@ -308,4 +308,62 @@ with tab3:
             hide_index=True
         )
 
+# ================= 分頁 4：各受託人客觀數據概覽 =================
+with tab4:
+    st.subheader("📊 全港強積金受託人客觀開支及回報統計")
+    st.caption("註：不同受託人旗下的基金種類分佈不同，建議先按「資產大類」篩選後再作客觀數據比較。")
+
+    asset_filter = st.radio(
+        "篩選資產大類：",
+        ["全部註冊基金", "股票基金", "混合資產基金", "債券及貨幣市場基金"],
+        horizontal=True
+    )
+
+    stat_df = df_funds.copy()
+    if asset_filter == "股票基金":
+        stat_df = stat_df[stat_df["基金類別"].str.contains("股票", na=False)]
+    elif asset_filter == "混合資產基金":
+        stat_df = stat_df[stat_df["基金類別"].str.contains("混合|預設投資", na=False)]
+    elif asset_filter == "債券及貨幣市場基金":
+        stat_df = stat_df[stat_df["基金類別"].str.contains("債券|貨幣|保守", na=False)]
+
+    # 按受託人分組統計客觀指標
+    trustee_summary = stat_df.groupby("受託人").agg(
+        基金數量=("基金名稱", "count"),
+        平均開支比率_FER=("FER(%)", "mean"),
+        最低開支比率=("FER(%)", "min"),
+        平均5年年率化回報=("5年年率化回報(%)", "mean")
+    ).reset_index().round(2)
+
+    col_chart1, col_chart2 = st.columns(2)
+    with col_chart1:
+        fig_fer = px.bar(
+            trustee_summary.sort_values("平均開支比率_FER", ascending=True),
+            x="平均開支比率_FER", y="受託人", orientation="h",
+            title="各受託人平均基金開支比率 (FER %) — 由低至高",
+            text="平均開支比率_FER", color_discrete_sequence=["#00CC96"]
+        )
+        fig_fer.update_traces(textposition="outside")
+        fig_fer.update_layout(yaxis_title="", xaxis_title="平均 FER (%)")
+        st.plotly_chart(fig_fer, use_container_width=True)
+
+    with col_chart2:
+        fig_ret = px.bar(
+            trustee_summary.sort_values("平均5年年率化回報", ascending=True),
+            x="平均5年年率化回報", y="受託人", orientation="h",
+            title="各受託人平均 5 年年率化回報 (%) — 由高至低",
+            text="平均5年年率化回報", color_discrete_sequence=["#636EFA"]
+        )
+        fig_ret.update_traces(textposition="outside")
+        fig_ret.update_layout(yaxis_title="", xaxis_title="平均 5 年年率化回報 (%)")
+        st.plotly_chart(fig_ret, use_container_width=True)
+
+    st.dataframe(
+        trustee_summary.sort_values("平均開支比率_FER"),
+        use_container_width=True, hide_index=True
+    )
+
+# 網頁最底部：標準合規免責聲明
+st.divider()
+st.caption("⚖️ **免責聲明**：本工具所有基礎數據均整理自香港積金局（MPFA）強積金基金平台之公開資料，僅供個人數據分析、計算模擬及教育參考用途，並不構成任何強積金計劃或成分基金之要約、招攬或受規管投資建議。過往表現並不代表將來回報，作出任何強積金投資或轉換決定前，請參閱相關強積金計劃說明書並按個人風險承受能力作獨立判斷。")
 
