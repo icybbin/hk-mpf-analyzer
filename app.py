@@ -348,7 +348,7 @@ with tab3:
     
     st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
     
-        portfolio_base = trustee_funds[trustee_funds["基金名稱"].isin(selected_portfolio_funds)][["基金名稱", "基金類別", "FER(%)"]].copy()
+    portfolio_base = trustee_funds[trustee_funds["基金名稱"].isin(selected_portfolio_funds)][["基金名稱", "基金類別", "FER(%)"]].copy()
         
         # 確保表格順序與用戶在多選框點選的順序一致（第一隻即為用戶最先選的核心基金）
         portfolio_base["排序"] = portfolio_base["基金名稱"].apply(lambda x: selected_portfolio_funds.index(x))
