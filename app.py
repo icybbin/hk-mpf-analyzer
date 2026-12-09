@@ -76,7 +76,7 @@ with tab1:
     else:
         default_gross = 2.5
 
-        col_ctrl1, col_ctrl2 = st.columns(2)
+    col_ctrl1, col_ctrl2 = st.columns(2)
     with col_ctrl1:
         st.markdown("#### 選擇對比對象：")
         compare_mode = st.radio(
