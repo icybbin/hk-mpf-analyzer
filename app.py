@@ -8,7 +8,7 @@ from core.calculator import load_mpf_data, simulate_mpf_growth, calculate_rebala
 def get_live_market_data():
     return fetch_market_thermometer()
 
-st.set_page_config(page_title="香港強積金表現及組合分析工具", page_icon="📊", layout="wide")
+st.set_page_config(page_title="香港強積金表現及組合分析工具", layout="wide")
 
 st.title("香港強積金表現及組合分析工具")
 
