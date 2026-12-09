@@ -725,9 +725,9 @@ with tab5:
                             "axis": {"range": [0, 100]},
                             "bar": {"color": "#EF553B" if info["percentile_1y"] > 75 else ("#00CC96" if info["percentile_1y"] < 25 else "#636EFA")},
                             "steps": [
-                                {"range":, "color": "rgba(0, 204, 150, 0.2)"},
-                                {"range":, "color": "rgba(128, 128, 128, 0.12)"},
-                                {"range":, "color": "rgba(239, 85, 59, 0.2)"}
+                                {"range": [0,25], "color": "rgba(0, 204, 150, 0.2)"},
+                                {"range": [25, 75], "color": "rgba(128, 128, 128, 0.12)"},
+                                {"range": [75, 100], "color": "rgba(239, 85, 59, 0.2)"}
                             ],
                         }
                     ))
