@@ -52,7 +52,7 @@ st.html("""
         .block-container {
             padding-left: 1rem !important;
             padding-right: 1rem !important;
-            padding-top: 4.2rem !important;
+            padding-top: 3.6rem !important;
         }
     }
     
