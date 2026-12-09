@@ -355,7 +355,7 @@ with tab3:
     portfolio_base = portfolio_base.sort_values("排序").drop(columns=["排序"]).reset_index(drop=True)
         
     n_funds = len(portfolio_base)
-        default_amts = [30000] + [10000] * (n_funds - 1) if n_funds > 1 else [initial_bal]
+    default_amts = [30000] + [10000] * (n_funds - 1) if n_funds > 1 else [initial_bal]
         
         if n_funds == 1:
             default_pcts = [100.0]
