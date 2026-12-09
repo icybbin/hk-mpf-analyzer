@@ -97,7 +97,7 @@ with st.sidebar:
     st.info(f"**基金類別**：{my_fund['基金類別']}\n\n**真實收費 (FER)**：{my_fund['FER(%)']}%\n\n**5年年率化回報**：{my_fund['5年年率化回報(%)']}%")
 
 # 建立三大功能分頁
-tab1, tab2, tab3 = st.tabs([
+tab1, tab2, tab3, tab4 = st.tabs([
     " 1. 我的基金 vs 全港同類冠軍",
     " 2. 全港基金性價比散點圖",
     " 3. 強積金組合一鍵重整",
