@@ -691,10 +691,10 @@ with tab4:
 
 # ================= 分頁 5：實時環球市場概況與紀律提示 =================
 with tab5:
-    st.subheader(" 實時環球市場概況與紀律檢視")
+    st.subheader("實時環球市場概況與紀律提示")
     st.caption(
-        "結合公開基準指數之 52 週區間位置、200 天移動平均線及你距離 65 歲退休的年期，提供客觀投資紀律參考（非短線買賣訊號）。",
-        help="什麼是「52 週區間位置」？簡單來講，就是以過去一年（52週）大市的最高和最低點為尺，看今日處於哪個位置：0% 代表貼近一年最低位，100% 代表貼近一年最高位。"
+        "結合公開基準指數之52週區間位置、200天移動平均線及你距離65歲退休的年期，提供客觀投資紀律參考，並非短線買賣訊號。",
+        help="什麼是「52 週區間位置」？ 簡單來講，就是以過去一年（52週）大市的最高和最低點為尺進行衡量，看今日處於哪個位置：0% 代表貼近一年最低位，100% 代表貼近一年最高位。"
     )
 
     mkt_data = get_live_market_data()
@@ -713,14 +713,14 @@ with tab5:
                     val_str = f"{info['price']:,.2f}" if ("ACWI" in m_name or info["price"] < 1000) else f"{info['price']:,.0f}"
                     st.metric(m_name, val_str, f"{info['chg_pct']:+.2f}%｜52週位置 {info['percentile_1y']}% ({trend_str})")
 
-        # 2. 重構半圓形「52週區間儀表盤」（高級低飽和配色 + 單行標題防遮擋 + 現代無襯線字體）
+        # 2. 重構半圓形「52週區間儀表盤」
         gauge_targets = [k for k in ["環球股市 (MSCI 基準)", "美股 (標普500)", "港股 (恒生指數)"] if k in mkt_data]
         if gauge_targets:
             g_cols = st.columns(len(gauge_targets))
             for idx, idx_name in enumerate(gauge_targets):
                 info = mkt_data[idx_name]
                 pct_val = info["percentile_1y"]
-                # 低飽和高級莫蘭迪財經配色
+                
                 bar_color = "#E76F51" if pct_val > 75 else ("#2A9D8F" if pct_val < 25 else "#457B9D")
                 
                 with g_cols[idx].container(border=True):
@@ -745,8 +745,7 @@ with tab5:
                      fig_g.update_layout(height=210, margin=dict(l=15, r=15, t=58, b=10))
                      st.plotly_chart(fig_g, use_container_width=True)
 
-
-        # 3. 過去 1 年收市走勢及 200 天移動平均線
+        # 3. 過去1年收市走勢及200天移動平均線
         avail_charts = [k for k in ["環球股市 (MSCI 基準)", "美股 (標普500)", "港股 (恒生指數)"] if k in mkt_data and "history" in mkt_data[k]]
         if avail_charts:
             with st.container(border=True):
@@ -760,14 +759,14 @@ with tab5:
                 fig_line.update_layout(height=300, margin=dict(l=10, r=10, t=20, b=10), hovermode="x unified", legend=dict(orientation="h", y=1.12))
                 st.plotly_chart(fig_line, use_container_width=True)
 
-        # 4. 系統客觀紀律提示 + 應對策略參考表（修正加粗語法）
+        # 4. 系統提示 + 應對策略參考表
         vix_val = mkt_data.get("環球波幅 (VIX)", {}).get("price", 15)
         acwi_pct = mkt_data.get("環球股市 (MSCI 基準)", {}).get("percentile_1y", 50)
         sp_pct = mkt_data.get("美股 (標普500)", {}).get("percentile_1y", 50)
         hsi_pct = mkt_data.get("港股 (恒生指數)", {}).get("percentile_1y", 50)
 
         with st.container(border=True):
-            st.markdown("#####  系統客觀紀律提示（結合你距離 65 歲退休年期計算）")
+            st.markdown("#####  系統客觀紀律提示（根據距65歲退休年期計算）")
             if vix_val >= 28:
                 if years <= 5:
                     st.warning(f" **臨近退休波幅提示**：環球波幅指數 (VIX = {vix_val}) 偏高，而你距離 65 歲僅餘 **{years} 年**。建議檢視高風險股票比重，避免臨近提取前承受過大回撤。")
@@ -791,7 +790,7 @@ with tab5:
 
         # 5. 統一字體大小的明文註釋卡片（移除導致字體縮小的 code 標籤，全部統一為 14px）
         with st.container(border=True):
-            st.markdown("##### 📌 指標計算公式與基準代表性說明")
+            st.markdown("#####  注：指標計算公式與基準代表性說明")
             st.markdown("""
             <div style="font-size: 14px; line-height: 1.8; color: var(--text-color);">
             <ul style="margin: 0; padding-left: 20px;">
