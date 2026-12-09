@@ -59,8 +59,21 @@ with st.sidebar:
     uploaded_file = st.file_uploader(
         "上傳積金局強積金基金平台 CSV / Excel",
         type=["csv", "xlsx", "xls"],
-        help="前往積金局強積金基金平台 (mfp.mpfa.org.hk) 匯出全港基金列表後直接拖入此處，系統將自動覆蓋預設數據。"
+        help="前往積金局強積金基金平台匯出全港基金列表後直接拖入此處，系統將自動覆蓋預設數據。"
     )
+    
+    # 新增：積金局官網一鍵跳轉按鈕與 3 步操作提示
+    st.link_button(
+        "🔗 前往積金局強積金基金平台",
+        "https://mpfa.org.hk",
+        use_container_width=True
+    )
+    with st.expander("📖 如何下載最新官方報表？（3 步）", expanded=False):
+        st.markdown("""
+        1. 點擊上方按鈕進入積金局平台，選擇 **「基金資訊表」**。
+        2. 不用篩選，直接按 **「搜尋」** 顯示全港所有註冊基金。
+        3. 點擊表格右上角 **「匯出 / 下載 Excel」**，再拖入上方框內即可自動更新。
+        """)
 
 # 決定數據來源（優先使用用戶上傳的官方最新檔案）
 if uploaded_file is not None:
