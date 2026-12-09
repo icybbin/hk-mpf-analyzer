@@ -108,7 +108,6 @@ def calculate_rebalance(portfolio_df: pd.DataFrame) -> tuple[pd.DataFrame, float
 def parse_uploaded_mpfa_file(uploaded_file) -> pd.DataFrame:
     """
     專為香港積金局(MPFA)匯出的 Fund_Information_Table_result.xlsx / csv 設計的智慧解析器
-    自動定位表頭行，並由歷年回報自動計算 5 年複利年率化回報率
     """
     filename = uploaded_file.name.lower()
     if filename.endswith(".csv"):
@@ -116,66 +115,60 @@ def parse_uploaded_mpfa_file(uploaded_file) -> pd.DataFrame:
     else:
         raw_df = pd.read_excel(uploaded_file, header=None)
 
-    # 1. 自動尋找包含「成分基金」與「受託人」的真實表頭所在行（通常是第 14 行，索引 13）
+    # 1. 自動尋找包含「成分基金」與「受託人/受托人」的真實表頭所在行
     header_row_idx = 0
     for idx, row in raw_df.iterrows():
         row_str = " ".join([str(v) for v in row.values if pd.notna(v)])
-        if ("成分基金" in row_str or "Constituent Fund" in row_str) and ("受託人" in row_str or "Trustee" in row_str):
+        if ("成分基金" in row_str or "Constituent Fund" in row_str) and ("受託人" in row_str or "受托人" in row_str or "Trustee" in row_str):
             header_row_idx = idx
             break
 
-    # 重新設定表頭並截取下方數據列
+    # 擷取數據列（注意：積金局 Excel 第 14 行與第 15 行可能為雙層表頭，過濾掉「受托人」為空或為年份的行）
     headers = [str(c).replace("\n", "").strip() for c in raw_df.iloc[header_row_idx].values]
     df = raw_df.iloc[header_row_idx + 1:].copy()
-    df.columns = headers
+    df.columns = [f"{h}_{i}" for i, h in enumerate(headers)] # 加上索引避免重複欄位名衝突
 
-    # 2. 映射標準欄位
-    col_mapping = {}
-    annual_return_cols = []
-    for col in df.columns:
-        if "受託人" in col or "Trustee" in col:
-            col_mapping[col] = "受託人"
+    # 2. 定位關鍵欄位位置
+    col_trustee = col_scheme = col_fund = col_cat = col_fer = col_risk = None
+    fer_col_idx = None
+
+    for i, col in enumerate(df.columns):
+        if "受託人" in col or "受托人" in col or "Trustee" in col:
+            col_trustee = col
         elif "計劃" in col or "计划" in col or "Scheme" in col:
-            col_mapping[col] = "計劃名稱"
+            col_scheme = col
         elif ("成分基金" in col or "基金名稱" in col or "Constituent Fund" in col) and "類別" not in col and "类别" not in col:
-            col_mapping[col] = "基金名稱"
+            col_fund = col
         elif "類別" in col or "类别" in col or "Type" in col or "Category" in col:
-            col_mapping[col] = "基金類別"
-        elif "開支比率" in col or "开支比率" in col or "FER" in col:
-            col_mapping[col] = "FER(%)"
+            col_cat = col
         elif "風險" in col or "风险" in col or "Risk" in col:
-            col_mapping[col] = "風險級別"
-        elif "歷年回報" in col or "历年回报" in col or "Calendar Year Return" in col:
-            annual_return_cols.append(col)
+            col_risk = col
+        elif "開支比率" in col or "开支比率" in col or "FER" in col:
+            col_fer = col
+            fer_col_idx = i
 
-    df = df.rename(columns=col_mapping)
+    if not (col_trustee and col_fund and col_fer):
+        raise ValueError("未能識別必要欄位，請確認上傳的是積金局基金資訊表檔案。")
 
-    # 確保必要欄位存在
-    for req in ["受託人", "基金名稱", "FER(%)"]:
-        if req not in df.columns:
-            raise ValueError(f"未能識別欄位「{req}」，請確認上傳的是積金局基金資訊表檔案。")
+    res = pd.DataFrame()
+    res["受託人"] = df[col_trustee]
+    res["計劃名稱"] = df[col_scheme] if col_scheme else df[col_trustee].astype(str) + "強積金計劃"
+    res["基金名稱"] = df[col_fund]
+    res["基金類別"] = df[col_cat] if col_cat else "未分類"
+    res["風險級別"] = df[col_risk] if col_risk else 4
+    res["FER(%)"] = pd.to_numeric(df[col_fer].astype(str).str.replace("%", "").str.strip(), errors="coerce")
 
-    if "計劃名稱" not in df.columns:
-        df["計劃名稱"] = df["受託人"] + "強積金計劃"
-    if "基金類別" not in df.columns:
-        df["基金類別"] = "未分類"
-    if "風險級別" not in df.columns:
-        df["風險級別"] = 4
-
-    # 3. 清洗 FER 數值
-    df["FER(%)"] = pd.to_numeric(df["FER(%)"].astype(str).str.replace("%", "").str.strip(), errors="coerce")
-
-    # 4. 利用歷年回報 (如 2021-2025 共 5 年) 計算幾何平均（年率化複利回報）
-    if annual_return_cols:
+    # 3. 直接取 FER 欄位右邊緊鄰的最多 5 欄（即最近 5 個年度的歷年回報 %）
+    if fer_col_idx is not None and fer_col_idx + 1 < len(df.columns):
+        ret_cols = df.columns[fer_col_idx + 1 : fer_col_idx + 6]
         ret_matrix = pd.DataFrame()
-        for c in annual_return_cols:
+        for c in ret_cols:
             ret_matrix[c] = pd.to_numeric(df[c].astype(str).str.replace("%", "").str.strip(), errors="coerce")
-        
+
         def calc_cagr(row):
             valid_rets = row.dropna().values
             if len(valid_rets) == 0:
                 return 0.0
-            # 複利連乘：(1 + r1/100) * (1 + r2/100) ... 開 n 次方根 - 1
             compound = 1.0
             for r in valid_rets:
                 compound *= (1.0 + r / 100.0)
@@ -184,14 +177,14 @@ def parse_uploaded_mpfa_file(uploaded_file) -> pd.DataFrame:
             cagr = (compound ** (1.0 / len(valid_rets)) - 1.0) * 100.0
             return round(cagr, 2)
 
-        df["5年年率化回報(%)"] = ret_matrix.apply(calc_cagr, axis=1)
+        res["5年年率化回報(%)"] = ret_matrix.apply(calc_cagr, axis=1)
     else:
-        df["5年年率化回報(%)"] = 0.0
+        res["5年年率化回報(%)"] = 0.0
 
-    # 過濾無效列並清理受託人名稱多餘空白
-    df = df.dropna(subset=["受託人", "基金名稱", "FER(%)"]).copy()
-    df["受託人"] = df["受託人"].astype(str).str.strip()
-    df["基金名稱"] = df["基金名稱"].astype(str).str.strip()
-    df["基金類別"] = df["基金類別"].astype(str).str.strip()
+    # 過濾掉表頭殘留行或無效空行
+    res = res.dropna(subset=["受託人", "基金名稱", "FER(%)"]).copy()
+    for str_col in ["受託人", "計劃名稱", "基金名稱", "基金類別"]:
+        res[str_col] = res[str_col].astype(str).str.strip()
 
-    return df[["受託人", "計劃名稱", "基金名稱", "基金類別", "FER(%)", "5年年率化回報(%)", "風險級別"]]
+    return res[["受託人", "計劃名稱", "基金名稱", "基金類別", "FER(%)", "5年年率化回報(%)", "風險級別"]]
+
