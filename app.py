@@ -324,10 +324,12 @@ with tab3:
     all_trustee_funds = trustee_funds["基金名稱"].tolist()
     default_selected = all_trustee_funds[:3] if len(all_trustee_funds) >= 3 else all_trustee_funds
     
+    st.markdown(f"##### 1️⃣ 請從【{selected_trustee}】旗下挑選你目前持有（或計劃配置）的成分基金：")
     selected_portfolio_funds = st.multiselect(
-        f"1. 請從【{selected_trustee}】旗下挑選你目前持有（或計劃配置）的成分基金：",
+        "選擇成分基金",
         options=all_trustee_funds,
         default=default_selected,
+        label_visibility="collapsed",
         help="可同時選擇多隻成分基金，下方表格會自動帶出對應的基金類別與開支比率"
     )
 
@@ -336,7 +338,7 @@ with tab3:
     if not selected_portfolio_funds:
         st.warning("請在上方下拉框至少選擇一隻成分基金以開始計算。")
     else:
-        st.write("2. 設定目標比重及輸入現有結餘：")
+        st.markdown("##### 2. 設定目標比重及輸入現有結餘：")
         
                 # 新增：參考配置範本選擇器（協助新手快速設定目標比重）
         preset_strategy = st.radio(
