@@ -314,35 +314,60 @@ with tab1:
     my_profit = last_row[col_a] - total_principal
     target_profit = last_row[col_b] - total_principal
 
-    # 第一排：預計總結餘對比（加上 border=True 渲染立體透明框）
+    st.caption("💡 **數字關係速讀**：`預計最終總值` ＝ `累計投入純本金`（現有結餘＋未來供款） ＋ `預計複利總收益`（錢滾錢賺取的回報）")
+
+    # 第一排：預計總結餘對比
     m1, m2, m3 = st.columns(3)
     with m1.container(border=True):
-        st.metric(f"{years}年後《{my_fund['基金名稱']}》預計總值", f"HK${last_row[col_a]:,.0f}")
+        st.metric(
+            f"{years}年後《{my_fund['基金名稱']}》預計總值",
+            f"HK${last_row[col_a]:,.0f}",
+            help="假設按上述回報率及開支比率每年複利滾存，到 65 歲退休時該基金帳戶預計累積的總金額（本金＋收益）。"
+        )
     with m2.container(border=True):
-        st.metric(f"{years}年後《{target_name}》預計總值", f"HK${last_row[col_b]:,.0f}")
+        st.metric(
+            f"{years}年後《{target_name}》預計總值",
+            f"HK${last_row[col_b]:,.0f}",
+            help="在完全相同的本金與每月供款條件下，若改為持有對比基金，65 歲退休時預計累積的總金額。"
+        )
     with m3.container(border=True):
         if "模式 A" in sim_mode:
             if diff_val > 0:
-                st.metric("因基金開支較高而少賺", f"-HK${diff_val:,.0f}", "建議考慮整合或轉移至低收費基金", delta_color="inverse")
+                st.metric("因基金開支較高而少賺", f"-HK${diff_val:,.0f}", "建議考慮整合或轉移至低收費基金", delta_color="inverse", help="兩隻基金在相同市場表現下，純粹因為你的基金每年收取較高管理費（FER）而導致退休時少拿的金額。")
             else:
-                st.metric("管理費成本優勢", f"+HK${abs(diff_val):,.0f}", "你已持有該類別最低收費基金！")
+                st.metric("管理費成本優勢", f"+HK${abs(diff_val):,.0f}", "你已持有該類別最低收費基金！", help="你的基金開支比率已低於或等於對比基金，長線節省了這筆管理費開支。")
         else:
             if diff_val > 0:
-                st.metric("按過往表現推算落後", f"-HK${diff_val:,.0f}", "高開支未能跑贏同類低收費基金", delta_color="inverse")
+                st.metric("按過往表現推算落後", f"-HK${diff_val:,.0f}", "高開支未能跑贏同類低收費基金", delta_color="inverse", help="按過去 5 年實際年率化淨回報推算，你的基金累積總值落後於對比基金的差額。")
             else:
-                st.metric("按過往表現推算領先", f"+HK${abs(diff_val):,.0f}", "過往 5 年表現成功跑贏對比基金！")
+                st.metric("按過往表現推算領先", f"+HK${abs(diff_val):,.0f}", "過往 5 年表現成功跑贏對比基金！", help="按過去 5 年實際年率化淨回報推算，你的基金表現成功跑贏對比基金並額外多賺的金額。")
 
-    # 第二排：本金與複利收益拆解（同樣加上 border=True 透明框）
+    # 第二排：本金與複利收益拆解
     p1, p2, p3 = st.columns(3)
     with p1.container(border=True):
-        st.metric(f"{years}年累計投入純本金", f"HK${total_principal:,.0f}", f"現有 HK${initial_bal:,.0f} + 新供 HK${total_principal - initial_bal:,.0f}", delta_color="off")
+        st.metric(
+            f"{years}年累計投入純本金",
+            f"HK${total_principal:,.0f}",
+            f"現有 HK${initial_bal:,.0f} + 新供 HK${total_principal - initial_bal:,.0f}",
+            delta_color="off",
+            help="完全不計任何投資賺蝕，單純由你現在的結餘加上未來每月僱主與僱員供款累積的總本金。"
+        )
     with p2.container(border=True):
-        st.metric("你的基金預計複利總收益", f"+HK${my_profit:,.0f}", f"佔總結餘 {(my_profit / last_row[col_a] * 100):.1f}%" if last_row[col_a] > 0 else "0%")
+        st.metric(
+            "你的基金預計複利總收益",
+            f"+HK${my_profit:,.0f}",
+            f"佔總結餘 {(my_profit / last_row[col_a] * 100):.1f}%" if last_row[col_a] > 0 else "0%",
+            help="預計最終總值減去累計投入純本金後，純粹靠「利疊利」滾存出來的投資淨回報。"
+        )
     with p3.container(border=True):
-        st.metric("對比基金預計複利總收益", f"+HK${target_profit:,.0f}", f"佔總結餘 {(target_profit / last_row[col_b] * 100):.1f}%" if last_row[col_b] > 0 else "0%")
+        st.metric(
+            "對比基金預計複利總收益",
+            f"+HK${target_profit:,.0f}",
+            f"佔總結餘 {(target_profit / last_row[col_b] * 100):.1f}%" if last_row[col_b] > 0 else "0%",
+            help="對比基金預計最終總值減去累計投入純本金後的投資淨回報。"
+        )
 
     st.markdown("<div style='height: 16px;'></div>", unsafe_allow_html=True)
-
 
     fig1 = go.Figure()
     fig1.add_trace(go.Scatter(x=df_sim["年數"], y=df_sim[col_b], name=col_b, line=dict(color="#00CC96", width=3)))
@@ -384,6 +409,80 @@ with tab2:
     st.caption("💡 **看圖秘訣**：**左上角**（低開支 + 高回報）表現較具競爭力；**右下角**（高開支 + 低回報）則反映開支較高但回報落後。")
     st.plotly_chart(fig2, use_container_width=True)
     st.dataframe(plot_df.drop(columns=["狀態"]).sort_values("5年年率化回報(%)", ascending=False), use_container_width=True, hide_index=True)
+
+    st.divider()
+    st.subheader("跨受託人多基金同台複利對比（最多可選5隻）")
+    st.caption("💡 可自由挑選全港不同受託人的基金，按各自「過往5年實際年率化淨回報」推演至65歲退休的累積總結餘走勢。")
+
+    # 生成帶受託人前綴的唯一識別標籤，方便搜尋與跨公司選擇
+    df_multi = df_funds.copy()
+    df_multi["識別標籤"] = df_multi["受託人"] + "｜" + df_multi["基金名稱"] + " (FER " + df_multi["FER(%)"].astype(str) + "%)"
+    
+    # 預設選中用戶當前基金，加上同類別中排名前 2 的其他受託人基金作為示範
+    current_label = f"{selected_trustee}｜{selected_fund_name} (FER {my_fund['FER(%)']}%)"
+    peer_labels = df_multi[
+        (df_multi["基金類別"] == my_fund["基金類別"]) & (df_multi["受託人"] != selected_trustee)
+    ].sort_values("5年年率化回報(%)", ascending=False)["識別標籤"].head(2).tolist()
+    default_pk = [current_label] + peer_labels if current_label in df_multi["識別標籤"].values else peer_labels
+
+    chosen_pk_labels = st.multiselect(
+        "請選擇要同台對比的多隻基金（支援跨受託人搜尋，上限 5 隻）：",
+        options=df_multi["識別標籤"].tolist(),
+        default=default_pk[:3],
+        max_selections=5
+    )
+
+    if len(chosen_pk_labels) < 2:
+        st.info("請在上方至少選擇 2 隻基金以進行同台對比。")
+    else:
+        pk_funds = df_multi[df_multi["識別標籤"].isin(chosen_pk_labels)].copy()
+        fig_pk = go.Figure()
+        summary_rows = []
+
+        for _, row_f in pk_funds.iterrows():
+            f_label = f"{row_f['受託人']} - {row_f['基金名稱']}"
+            hist_r = float(row_f["5年年率化回報(%)"])
+            # 複用核心複利模擬函數（傳入負 fer 代表直接套用扣費後實際淨回報）
+            sim_single = simulate_mpf_growth(
+                initial_bal, monthly_pmt, annual_gross_return=0.0,
+                fer_a=-hist_r, fer_b=-hist_r, years=years,
+                name_a=f_label, name_b="temp"
+            )
+            col_val = f"{f_label} ({-hist_r}%)"
+            fig_pk.add_trace(go.Scatter(
+                x=sim_single["年數"],
+                y=sim_single[col_val],
+                mode="lines",
+                name=f"{row_f['受託人']}｜{row_f['基金名稱'][:12]} ({hist_r}%)",
+                line=dict(width=3)
+            ))
+            final_val = sim_single[col_val].iloc[-1]
+            summary_rows.append({
+                "受託人": row_f["受託人"],
+                "成分基金名稱": row_f["基金名稱"],
+                "基金類別": row_f["基金類別"],
+                "開支比率 FER(%)": row_f["FER(%)"],
+                "5年年率化回報(%)": hist_r,
+                "風險級別": row_f["風險級別"],
+                f"{years}年後預計總值(HK$)": final_val
+            })
+
+        # 加入純本金基準線
+        fig_pk.add_trace(go.Scatter(
+            x=sim_single["年數"], y=sim_single["累計投入本金"],
+            mode="lines", name="累計投入純本金",
+            line=dict(color="gray", width=2, dash="dash")
+        ))
+        fig_pk.update_layout(
+            xaxis_title="投資年數",
+            yaxis_title="預計資產總值 (HK$)",
+            hovermode="x unified",
+            legend=dict(orientation="h", y=-0.22)
+        )
+        st.plotly_chart(fig_pk, use_container_width=True)
+
+        pk_summary_df = pd.DataFrame(summary_rows).sort_values(f"{years}年後預計總值(HK$)", ascending=False)
+        st.dataframe(pk_summary_df, use_container_width=True, hide_index=True)
 
 # ================= 分頁 3：一鍵再平衡計算器 =================
 with tab3:
