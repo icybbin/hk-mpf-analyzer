@@ -250,7 +250,7 @@ with tab2:
     fig2.update_traces(textposition='top center')
     fig2.update_layout(height=500)
     
-    st.info("💡 **看圖秘訣**：**左上角**（低收費 + 高回報）是性價比之王；**右下角**（高收費 + 低回報）是典型的「高收費雷區」。")
+    st.caption("💡 **看圖秘訣**：**左上角**（低開支 + 高回報）表現較具競爭力；**右下角**（高開支 + 低回報）則反映開支較高但回報落後。")
     st.plotly_chart(fig2, use_container_width=True)
     st.dataframe(plot_df.drop(columns=["狀態"]).sort_values("5年年率化回報(%)", ascending=False), use_container_width=True, hide_index=True)
 
