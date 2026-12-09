@@ -836,20 +836,21 @@ with tab6:
             box-shadow: 0 10px 24px rgba(239, 85, 59, 0.16), 0 4px 10px rgba(0, 0, 0, 0.08);
         }
         .mpf-card-title {
-            font-size: 15.5px;
-            font-weight: 700;
-            color: var(--text-color);
-            margin-bottom: 12px;
+            font-size: 17px !important;
+            font-weight: 700 !important;
+            color: var(--text-color) !important;
+            margin-bottom: 12px !important;
             display: flex;
             align-items: center;
             gap: 6px;
         }
-        .mpf-card-body {
-            font-size: 13.5px;
-            line-height: 1.75;
-            color: var(--text-color);
+        .mpf-card-body, .mpf-card-body li {
+            font-size: 14px !important;
+            line-height: 1.75 !important;
+            color: var(--text-color) !important;
             opacity: 0.88;
         }
+
         .mpf-card-body ul {
             margin: 0;
             padding-left: 18px;
