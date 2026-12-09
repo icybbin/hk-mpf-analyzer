@@ -1,8 +1,5 @@
 # 📊 香港強積金表現及組合分析 | HK MPF Performance & Portfolio Analyzer
-
-[![Streamlit App](https://streamlit.io)](https://streamlit.app)
-![Python](https://shields.io)
-![Zero AI Latency](https://shields.io)
+link:https://hk-mpf-analyzer.streamlit.app/
 
 > **[繁體中文說明](#繁體中文說明) | [English Documentation](#english-documentation)**
 
