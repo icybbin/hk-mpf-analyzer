@@ -725,10 +725,8 @@ with tab5:
                 
                 with g_cols[idx].container(border=True):
                      fig_g = go.Figure(go.Indicator(
-                        mode="gauge+number",
+                        mode="gauge",
                         value=pct_val,
-                        domain={"x": (0, 1), "y": (0, 1)},
-                        number={"suffix": "%", "font": {"size": 22, "family": "Arial, sans-serif", "color": bar_color}},
                         title={"text": f"{idx_name}<br>（52週位置）", "font": {"size": 13, "family": "Arial, sans-serif"}},
                         gauge={
                             "axis": {"range": (0, 100), "tickwidth": 1, "tickfont": {"size": 10}},
@@ -741,9 +739,19 @@ with tab5:
                                 {"range": (75, 100), "color": "rgba(231, 111, 81, 0.14)"}
                             ],
                         }
-                     ))
-                     fig_g.update_layout(height=210, margin=dict(l=15, r=15, t=58, b=10))
-                     st.plotly_chart(fig_g, use_container_width=True)
+                    ))
+                    # 用畫布絕對中心座標 x=0.5 將百分比數字釘死在半圓拱門正中央
+                    fig_g.add_annotation(
+                        x=0.5, y=0.18,
+                        text=f"<b>{pct_val}%</b>",
+                        showarrow=False,
+                        font=dict(size=24, family="Arial, sans-serif", color=bar_color),
+                        xref="paper", yref="paper",
+                        xanchor="center", yanchor="middle"
+                    )
+                    fig_g.update_layout(height=210, margin=dict(l=15, r=15, t=58, b=10))
+                    st.plotly_chart(fig_g, use_container_width=True)
+
 
         # 3. 過去1年收市走勢及200天移動平均線
         avail_charts = [k for k in ["環球股市 (MSCI 基準)", "美股 (標普500)", "港股 (恒生指數)"] if k in mkt_data and "history" in mkt_data[k]]
