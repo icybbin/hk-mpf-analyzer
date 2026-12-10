@@ -152,18 +152,25 @@ This application is developed solely for personal data analysis, financial simul
 ### 視覺界面
 1. 主頁面（1）：含左側信息錄入+第一部分 我的基金與同類對比
 <img width="865" height="425" alt="image" src="https://github.com/user-attachments/assets/72a89ce1-af0a-47cb-8f57-32b003dff6a1" />
+
 2. 主頁面（2）：含跨受託人多基金同台複利對比
 <img width="865" height="425" alt="image" src="https://github.com/user-attachments/assets/683065a8-11f8-44e6-8452-23d2e030005b" />
+
 3. 第二部分 強積金組合一鍵重整計算器
  <img width="856" height="423" alt="image" src="https://github.com/user-attachments/assets/2692c77e-c2e4-4629-b9b1-ad5db0409687" />
+ 
 4. 第三部分 實時環球市場概況與紀律提示（1）
 <img width="856" height="428" alt="image" src="https://github.com/user-attachments/assets/5ed25705-4209-4bcd-9d44-a9948dc675d8" />
+
 5. 第三部分 實時環球市場概況與紀律提示（2）
 <img width="865" height="419" alt="image" src="https://github.com/user-attachments/assets/d1679bfd-03e1-4623-b35a-0e6e71125cca" />
+
 6. 第四部分 全港強積金受託人客觀開支及回報統計（1）
 <img width="855" height="420" alt="image" src="https://github.com/user-attachments/assets/f337640a-f5f2-4927-a18e-bd83d26dd45d" />
+
 6. 第四部分 四象限透視（2）
 <img width="856" height="406" alt="image" src="https://github.com/user-attachments/assets/4402b815-8cf0-4967-89ca-a54fe516295a" />
+
 7. 第五部分 強積金表現及組合分析工具
 <img width="856" height="428" alt="image" src="https://github.com/user-attachments/assets/4881e63e-2adc-48c7-b0b5-4ae497338cfc" />
 
