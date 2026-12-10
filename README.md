@@ -34,22 +34,22 @@ Originally built as a personal tool to evaluate **Manulife** and peer trustee fu
 
 ###  Six Core Modules
 
-1. ** Single-Fund Fee & Performance Comparison (`1. 我的基金 vs 全港同類基金`)**:
+1. **Single-Fund Fee & Performance Comparison (`1. 我的基金 vs 全港同類基金`)**:
    * Pre-loaded with **446 registered constituent funds across all 11 Hong Kong trustees** (with a built-in smart Excel/CSV parser supporting direct uploads of official MPFA `Fund_Information_Table_result.xlsx` files).
    * Compare your current fund against the **Category Lowest-FER Fund**, the **DIS Statutory Fee Cap (0.95%)**, or **Any Custom Fund** (prioritizing funds within your current trustee for intra-scheme switching analysis).
    * Transparently breaks down projected retirement balances into **Total Principal Contributed** vs. **Projected Compounding Returns** with inline formula explanations.
-2. ** Four-Quadrant Peer Scatter Plot & Multi-Fund PK (`2. 全港基金性價比對比`)**:
+2. **Four-Quadrant Peer Scatter Plot & Multi-Fund PK (`2. 全港基金性價比對比`)**:
    * Visualizes all funds within the same asset class by *5-Year Annualized Return (%) vs. FER (%)* against market averages.
    * Includes a **Cross-Trustee Multi-Fund Compounding PK** tool allowing side-by-side multi-line trajectory and parameter comparison for up to **5 funds** simultaneously.
-3. ** One-Click Portfolio Rebalance Calculator (`3. 強積金組合一鍵重整`)**:
+3. **One-Click Portfolio Rebalance Calculator (`3. 強積金組合一鍵重整`)**:
    * Multi-select constituent funds under a trustee, apply one-click allocation presets (*Aggressive 80/20*, *Balanced 60/40*, *Conservative 30/70*), and compute the **Portfolio Weighted Average FER**.
    * Generates exact **Switch-In / Switch-Out** amounts and **Trustee App Switching Percentages (%)**, exportable as a UTF-8 CSV checklist.
-4. ** Objective Trustee Statistical Overview (`4. 各受託人客觀數據概覽`)**:
+4. **Objective Trustee Statistical Overview (`4. 各受託人客觀數據概覽`)**:
    * Aggregates average FER, minimum FER, and 5-year annualized returns across all 11 trustees, segmented by asset class (*Equity / Mixed Assets / Bond & Money Market*) to ensure fair apples-to-apples comparisons.
-5. ** Live Market Thermometer & Discipline Reminders (`5. 實時環球市場概況`)**:
+5. **Live Market Thermometer & Discipline Reminders (`5. 實時環球市場概況`)**:
    * Integrates `yfinance` (cached hourly) to track **Global Equities (`ACWI`)**, **US Equities (`^GSPC`)**, **HK Equities (`^HSI`)**, and **Market Volatility (`^VIX`)**.
    * Visualizes **52-Week Range Position (%)** via semi-circular gauge charts alongside **200-Day Moving Average** trend lines and rule-based discipline reminders tailored to the user's remaining years to retirement (strictly non-advisory).
-6. ** MPF Practical Encyclopedia (`6. MPF 指引與操作指南`)**:
+6. **MPF Practical Encyclopedia (`6. MPF 指引與操作指南`)**:
    * An 8-card interactive guide summarizing MPFA rules on FER deductions, DIS automatic de-risking, Risk Levels (1–7), Employee Choice Arrangement (ECA semi-portability), **eMPF** account consolidation, rebalancing timing, and TVC tax deduction limits.
 
 ---
