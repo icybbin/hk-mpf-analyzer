@@ -797,7 +797,8 @@ with tab4:
         use_container_width=True, hide_index=True
     )
 
-# 全港基金性價比散點圖
+    # 全港基金性價比散點圖
+    st.divider()
     st.subheader("全港主流受託人基金「回報vs收費」四象限透視")
     
     cat_filter = st.selectbox("篩選基金類別對比（建議只對比同一市場類別）：", ["全部類別"] + df_funds["基金類別"].unique().tolist(), index=1)
