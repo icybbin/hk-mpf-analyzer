@@ -218,12 +218,11 @@ st.markdown(f"""
 
 # 建立三大功能分頁
 tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
-    " 1. 我的基金 vs 全港同類基金",
-    " 2. 全港基金性價比對比",
-    " 3. 強積金組合一鍵重整",
-    " 4. 各受託人客觀數據概覽",
-    " 5. 實時環球市場概況",
-    " 6. MPF指引與操作指南"
+    " 1. 我的基金與全港同類對比",
+    " 2. 強積金組合一鍵重整",
+    " 3. 實時環球市場概況",
+    " 4. 各受託人數據與透視",
+    " 5. MPF指引與操作指南",
 ])
 
 # ================= 分頁 1：真實基金收費對決 =================
@@ -403,40 +402,6 @@ with tab1:
     fig1.update_layout(xaxis_title="年數", yaxis_title="資產總值 (HK$)", hovermode="x unified", legend=dict(orientation="h", y=1.1))
     st.plotly_chart(fig1, use_container_width=True)
 
-# ================= 分頁 2：全港基金性價比散點圖 =================
-with tab2:
-    st.subheader("全港主流受託人基金「回報 vs 收費」四象限透視")
-    
-    cat_filter = st.selectbox("篩選基金類別對比（建議只對比同一市場類別）：", ["全部類別"] + df_funds["基金類別"].unique().tolist(), index=1)
-    plot_df = df_funds if cat_filter == "全部類別" else df_funds[df_funds["基金類別"] == cat_filter]
-    
-    # 標記用戶當前選中的基金
-    plot_df = plot_df.copy()
-    plot_df["狀態"] = plot_df["基金名稱"].apply(lambda x: "⭐ 你目前選的基金" if x == selected_fund_name else "其他受託人基金")
-
-    fig2 = px.scatter(
-        plot_df,
-        x="FER(%)",
-        y="5年年率化回報(%)",
-        color="受託人",
-        symbol="狀態",
-        size=[18 if s == "⭐ 你目前選的基金" else 10 for s in plot_df["狀態"]],
-        hover_data=["基金名稱", "基金類別", "風險級別"],
-        text="受託人"
-    )
-    
-    # 加入平均線劃分四象限
-    avg_fer = plot_df["FER(%)"].mean()
-    avg_ret = plot_df["5年年率化回報(%)"].mean()
-    fig2.add_vline(x=avg_fer, line_dash="dash", line_color="gray", annotation_text=f"平均收費 {avg_fer:.2f}%")
-    fig2.add_hline(y=avg_ret, line_dash="dash", line_color="gray", annotation_text=f"平均回報 {avg_ret:.2f}%")
-    fig2.update_traces(textposition='top center')
-    fig2.update_layout(height=500)
-    
-    st.caption("💡 **看圖秘訣**：**左上角**（低開支 + 高回報）表現較具競爭力；**右下角**（高開支 + 低回報）則反映開支較高但回報落後。")
-    st.plotly_chart(fig2, use_container_width=True)
-    st.dataframe(plot_df.drop(columns=["狀態"]).sort_values("5年年率化回報(%)", ascending=False), use_container_width=True, hide_index=True)
-
     st.divider()
     st.subheader("跨受託人多基金同台複利對比（最多可選5隻）")
     st.caption("💡 可自由挑選全港不同受託人的基金，按各自「過往5年實際年率化淨回報」推演至65歲退休的累積總結餘走勢。")
@@ -511,8 +476,8 @@ with tab2:
         pk_summary_df = pd.DataFrame(summary_rows).sort_values(f"{years}年後預計總值(HK$)", ascending=False)
         st.dataframe(pk_summary_df, use_container_width=True, hide_index=True)
 
-# ================= 分頁 3：一鍵再平衡計算器 =================
-with tab3:
+# ================= 分頁 2：一鍵再平衡計算器 =================
+with tab2:
     st.subheader("強積金組合一鍵重整計算器")
     st.caption("💡 **什麼是強積金重整？**   當某隻基金大漲導致佔比過高時，透過「建議轉出（減持）漲多的基金 ➔ 建議轉入（增持）落後的基金」，自動實現高賣低買並控制風險")
 
@@ -651,63 +616,9 @@ with tab3:
             use_container_width=True
         )
 
-# ================= 分頁 4：各受託人客觀數據概覽 =================
-with tab4:
-    st.subheader("全港強積金受託人客觀開支及回報統計")
-    st.caption("註：不同受託人旗下的基金種類分佈不同，建議先按「資產大類」篩選後再作客觀數據比較。")
 
-    asset_filter = st.radio(
-        "篩選資產大類：",
-        ["全部註冊基金", "股票基金", "混合資產基金", "債券及貨幣市場基金"],
-        horizontal=True
-    )
-
-    stat_df = df_funds.copy()
-    if asset_filter == "股票基金":
-        stat_df = stat_df[stat_df["基金類別"].str.contains("股票", na=False)]
-    elif asset_filter == "混合資產基金":
-        stat_df = stat_df[stat_df["基金類別"].str.contains("混合|預設投資", na=False)]
-    elif asset_filter == "債券及貨幣市場基金":
-        stat_df = stat_df[stat_df["基金類別"].str.contains("債券|貨幣|保守", na=False)]
-
-    # 按受託人分組統計客觀指標
-    trustee_summary = stat_df.groupby("受託人").agg(
-        基金數量=("基金名稱", "count"),
-        平均開支比率_FER=("FER(%)", "mean"),
-        最低開支比率=("FER(%)", "min"),
-        平均5年年率化回報=("5年年率化回報(%)", "mean")
-    ).reset_index().round(2)
-
-    col_chart1, col_chart2 = st.columns(2)
-    with col_chart1:
-        fig_fer = px.bar(
-            trustee_summary.sort_values("平均開支比率_FER", ascending=True),
-            x="平均開支比率_FER", y="受託人", orientation="h",
-            title="各受託人平均基金開支比率 (FER %) — 由低至高",
-            text="平均開支比率_FER", color_discrete_sequence=["#00CC96"]
-        )
-        fig_fer.update_traces(textposition="outside")
-        fig_fer.update_layout(yaxis_title="", xaxis_title="平均 FER (%)")
-        st.plotly_chart(fig_fer, use_container_width=True)
-
-    with col_chart2:
-        fig_ret = px.bar(
-            trustee_summary.sort_values("平均5年年率化回報", ascending=True),
-            x="平均5年年率化回報", y="受託人", orientation="h",
-            title="各受託人平均 5 年年率化回報 (%) — 由高至低",
-            text="平均5年年率化回報", color_discrete_sequence=["#636EFA"]
-        )
-        fig_ret.update_traces(textposition="outside")
-        fig_ret.update_layout(yaxis_title="", xaxis_title="平均 5 年年率化回報 (%)")
-        st.plotly_chart(fig_ret, use_container_width=True)
-
-    st.dataframe(
-        trustee_summary.sort_values("平均開支比率_FER"),
-        use_container_width=True, hide_index=True
-    )
-
-# ================= 分頁 5：實時環球市場概況與紀律提示 =================
-with tab5:
+# ================= 分頁 3：實時環球市場概況與紀律提示 =================
+with tab3:
     st.subheader("實時環球市場概況與紀律提示")
     st.caption(
         "結合公開基準指數之52週區間位置、200天移動平均線及你距離65歲退休的年期，提供客觀投資紀律參考，並非短線買賣訊號。",
@@ -831,8 +742,96 @@ with tab5:
             </div>
             """, unsafe_allow_html=True)
 
-# ================= 分頁 6：MPF 實戰百科與操作指南 =================
-with tab6:
+# ================= 分頁 4：各受託人客觀數據概覽 =================
+with tab4:
+    st.subheader("全港強積金受託人客觀開支及回報統計")
+    st.caption("註：不同受託人旗下的基金種類分佈不同，建議先按「資產大類」篩選後再作客觀數據比較。")
+
+    asset_filter = st.radio(
+        "篩選資產大類：",
+        ["全部註冊基金", "股票基金", "混合資產基金", "債券及貨幣市場基金"],
+        horizontal=True
+    )
+
+    stat_df = df_funds.copy()
+    if asset_filter == "股票基金":
+        stat_df = stat_df[stat_df["基金類別"].str.contains("股票", na=False)]
+    elif asset_filter == "混合資產基金":
+        stat_df = stat_df[stat_df["基金類別"].str.contains("混合|預設投資", na=False)]
+    elif asset_filter == "債券及貨幣市場基金":
+        stat_df = stat_df[stat_df["基金類別"].str.contains("債券|貨幣|保守", na=False)]
+
+    # 按受託人分組統計客觀指標
+    trustee_summary = stat_df.groupby("受託人").agg(
+        基金數量=("基金名稱", "count"),
+        平均開支比率_FER=("FER(%)", "mean"),
+        最低開支比率=("FER(%)", "min"),
+        平均5年年率化回報=("5年年率化回報(%)", "mean")
+    ).reset_index().round(2)
+
+    col_chart1, col_chart2 = st.columns(2)
+    with col_chart1:
+        fig_fer = px.bar(
+            trustee_summary.sort_values("平均開支比率_FER", ascending=True),
+            x="平均開支比率_FER", y="受託人", orientation="h",
+            title="各受託人平均基金開支比率 (FER %) — 由低至高",
+            text="平均開支比率_FER", color_discrete_sequence=["#00CC96"]
+        )
+        fig_fer.update_traces(textposition="outside")
+        fig_fer.update_layout(yaxis_title="", xaxis_title="平均 FER (%)")
+        st.plotly_chart(fig_fer, use_container_width=True)
+
+    with col_chart2:
+        fig_ret = px.bar(
+            trustee_summary.sort_values("平均5年年率化回報", ascending=True),
+            x="平均5年年率化回報", y="受託人", orientation="h",
+            title="各受託人平均 5 年年率化回報 (%) — 由高至低",
+            text="平均5年年率化回報", color_discrete_sequence=["#636EFA"]
+        )
+        fig_ret.update_traces(textposition="outside")
+        fig_ret.update_layout(yaxis_title="", xaxis_title="平均 5 年年率化回報 (%)")
+        st.plotly_chart(fig_ret, use_container_width=True)
+
+    st.dataframe(
+        trustee_summary.sort_values("平均開支比率_FER"),
+        use_container_width=True, hide_index=True
+    )
+
+# 全港基金性價比散點圖
+    st.subheader("全港主流受託人基金「回報vs收費」四象限透視")
+    
+    cat_filter = st.selectbox("篩選基金類別對比（建議只對比同一市場類別）：", ["全部類別"] + df_funds["基金類別"].unique().tolist(), index=1)
+    plot_df = df_funds if cat_filter == "全部類別" else df_funds[df_funds["基金類別"] == cat_filter]
+    
+    # 標記用戶當前選中的基金
+    plot_df = plot_df.copy()
+    plot_df["狀態"] = plot_df["基金名稱"].apply(lambda x: "⭐ 你目前選的基金" if x == selected_fund_name else "其他受託人基金")
+
+    fig2 = px.scatter(
+        plot_df,
+        x="FER(%)",
+        y="5年年率化回報(%)",
+        color="受託人",
+        symbol="狀態",
+        size=[18 if s == "⭐ 你目前選的基金" else 10 for s in plot_df["狀態"]],
+        hover_data=["基金名稱", "基金類別", "風險級別"],
+        text="受託人"
+    )
+    
+    # 加入平均線劃分四象限
+    avg_fer = plot_df["FER(%)"].mean()
+    avg_ret = plot_df["5年年率化回報(%)"].mean()
+    fig2.add_vline(x=avg_fer, line_dash="dash", line_color="gray", annotation_text=f"平均收費 {avg_fer:.2f}%")
+    fig2.add_hline(y=avg_ret, line_dash="dash", line_color="gray", annotation_text=f"平均回報 {avg_ret:.2f}%")
+    fig2.update_traces(textposition='top center')
+    fig2.update_layout(height=500)
+    
+    st.caption("💡 **看圖秘訣**：**左上角**（低開支 + 高回報）表現較具競爭力；**右下角**（高開支 + 低回報）則反映開支較高但回報落後。")
+    st.plotly_chart(fig2, use_container_width=True)
+    st.dataframe(plot_df.drop(columns=["狀態"]).sort_values("5年年率化回報(%)", ascending=False), use_container_width=True, hide_index=True)
+    
+# ================= 分頁 5：MPF 實戰百科與操作指南 =================
+with tab5:
     st.markdown("#### 香港強積金 (MPF) 指引與操作指南——看懂數據背後的規則")
     st.caption("整理自香港積金局(MPFA)公開指引，助你更好地了解如何管理個人強積金戶口。")
 
