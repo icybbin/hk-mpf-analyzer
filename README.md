@@ -151,7 +151,7 @@ This application is developed solely for personal data analysis, financial simul
 
 ### 視覺界面
 1. 主頁面（1）：含左側信息錄入+第一部分 我的基金與同類對比
-<img width="865" height="425" alt="image" src="https://github.com/user-attachments/assets/72a89ce1-af0a-47cb-8f57-32b003dff6a1" />
+<img width="853" height="427" alt="image" src="https://github.com/user-attachments/assets/4d59843e-feb3-4bb3-a889-3280eaa2568d" />
 
 2. 主頁面（2）：含跨受託人多基金同台複利對比
 <img width="865" height="425" alt="image" src="https://github.com/user-attachments/assets/683065a8-11f8-44e6-8452-23d2e030005b" />
