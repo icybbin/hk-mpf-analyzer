@@ -147,7 +147,9 @@ streamlit run app.py
 
 This application is developed solely for personal data analysis, financial simulation, and educational purposes based on publicly available data from the Mandatory Provident Fund Schemes Authority (MPFA). It does not constitute any offer, solicitation, or regulated investment advice regarding any MPF scheme or constituent fund. Past performance is not indicative of future results.
 
--- 
+
+---
+
 
 ### 視覺界面
 1. 主頁面（1）：含左側信息錄入+第一部分 我的基金與同類對比
