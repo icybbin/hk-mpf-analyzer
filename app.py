@@ -217,7 +217,7 @@ st.markdown(f"""
 """, unsafe_allow_html=True)
 
 # 建立三大功能分頁
-tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
+tab1, tab2, tab3, tab4, tab5 = st.tabs([
     " 1. 我的基金與全港同類對比",
     " 2. 強積金組合一鍵重整",
     " 3. 實時環球市場概況",
