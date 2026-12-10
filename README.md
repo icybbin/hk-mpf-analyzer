@@ -35,20 +35,20 @@ Originally built as a personal tool to evaluate **Manulife** and peer trustee fu
 
 ###  Five Core Modules
 
-1. ** Single-Fund & Cross-Trustee Multi-Fund Comparison (`1. 我的基金與同類對比`)**:
+1. **Single-Fund & Cross-Trustee Multi-Fund Comparison (`1. 我的基金與同類對比`)**:
    * Pre-loaded with **446 registered constituent funds across all 11 Hong Kong trustees** (with a built-in smart Excel/CSV parser supporting direct uploads of official MPFA `Fund_Information_Table_result.xlsx` files).
    * Compare your current fund 1-on-1 against the **Category Lowest-FER Fund**, the **DIS Statutory Fee Cap (0.95%)**, or **Any Custom Fund** (prioritizing funds within your current trustee for intra-scheme switching analysis), with transparent breakdowns of **Total Principal Contributed** vs. **Projected Compounding Returns**.
    * Includes an integrated **Cross-Trustee Multi-Fund Compounding PK** section allowing side-by-side multi-line trajectory and parameter comparison for up to **5 funds** simultaneously.
-2. ** One-Click Portfolio Rebalance Calculator (`2. 強積金組合一鍵重整`)**:
+2. **One-Click Portfolio Rebalance Calculator (`2. 強積金組合一鍵重整`)**:
    * Multi-select constituent funds under a trustee, apply one-click allocation presets (*Aggressive 80/20*, *Balanced 60/40*, *Conservative 30/70*), and compute the **Portfolio Weighted Average FER**.
    * Generates exact **Switch-In / Switch-Out** amounts and **Trustee App Switching Percentages (%)**, exportable as a UTF-8 CSV checklist.
-3. ** Live Market Thermometer & Discipline Reminders (`3. 實時環球市場概況`)**:
+3. **Live Market Thermometer & Discipline Reminders (`3. 實時環球市場概況`)**:
    * Integrates `yfinance` (cached hourly) to track **Global Equities (`ACWI`)**, **US Equities (`^GSPC`)**, **HK Equities (`^HSI`)**, and **Market Volatility (`^VIX`)**.
    * Visualizes **52-Week Range Position (%)** via semi-circular gauge charts alongside **200-Day Moving Average** trend lines and rule-based discipline reminders tailored to the user's remaining years to retirement (strictly non-advisory).
-4. ** Trustee Statistical Overview & Four-Quadrant Scatter Plot (`4. 各受託人數據與透視`)**:
+4. **Trustee Statistical Overview & Four-Quadrant Scatter Plot (`4. 各受託人數據與透視`)**:
    * Displays a full-height, zero-truncation summary table and horizontal bar charts comparing average FER, minimum FER, and 5-year annualized returns across all 11 trustees, segmented by asset class (*Equity / Mixed Assets / Bond & Money Market*).
    * Combines the **Four-Quadrant Peer Scatter Plot** (*5-Year Annualized Return % vs. FER %*) to visualize where your selected fund stands relative to all peer funds in the same category.
-5. ** MPF Practical Encyclopedia (`5. MPF 指引與操作指南`)**:
+5. **MPF Practical Encyclopedia (`5. MPF 指引與操作指南`)**:
    * An 8-card interactive guide summarizing MPFA rules on FER deductions, DIS automatic de-risking, Risk Levels (1–7), Employee Choice Arrangement (ECA semi-portability), **eMPF** account consolidation, rebalancing timing, and TVC tax deduction limits.
 
 
@@ -105,20 +105,20 @@ streamlit run app.py
 
 ###  五大核心功能模組
 
-1. ** 我的基金與同類對比（含跨受託人多基金同台 PK）(`1. 我的基金與同類對比`)**：
+1. **我的基金與同類對比（含跨受託人多基金同台 PK）(`1. 我的基金與同類對比`)**：
    * 內置全港 **11 間受託人、446 隻註冊成分基金**官方最新數據（支援隨時上傳積金局 `Fund_Information_Table_result.xlsx` 自動跳過標題行並計算 5 年複利年率化回報）。
    * 支援 1 對 1 對比「同類最低開支基金」、「香港 DIS 法定收費上限（0.95%）」及「自選指定基金（自動置頂當前受託人內部基金，方便模擬在職期間內部轉換）」，並附帶白話算式速讀條拆解「累計投入純本金」與「預計複利總收益」。
    * 頁面下方整合**跨受託人多基金同台複利對比**，可同時勾選全港任意最多 **5 隻**不同受託人基金，並排對比複利走勢曲線與核心參數。
-2. ** 強積金組合一鍵重整 (Rebalance) 計算器 (`2. 強積金組合一鍵重整`)**：
+2. **強積金組合一鍵重整 (Rebalance) 計算器 (`2. 強積金組合一鍵重整`)**：
    * 自由多選受託人旗下成分基金，提供「進取型 / 均衡型 / 穩健型」一鍵參考配置範本。
    * 自動計算組合「加權平均 FER」，生成具體「建議轉入 / 建議轉出」金額與受託人 App 操作百分比參考，支援一鍵匯出 CSV 指示表。
-3. ** 實時環球市場概況與紀律提示 (`3. 實時環球市場概況`)**：
+3. **實時環球市場概況與紀律提示 (`3. 實時環球市場概況`)**：
    * 透過 `yfinance`（每小時自動快取）追蹤**環球股市 (`ACWI`)**、**美股 (`^GSPC`)**、**港股 (`^HSI`)**及**環球波幅 (`^VIX`)**。
    * 以半圓形冷暖儀表盤直觀展示各市場的 **52 週區間位置 (%)**，配合 **200 天移動平均線**走勢圖及結合用戶距離 65 歲退休年期的客觀紀律提示（明文公開計算公式與基準局限性，絕不發短線交易訊號）。
-4. ** 各受託人數據統計與四象限透視 (`4. 各受託人數據與透視`)**：
+4. **各受託人數據統計與四象限透視 (`4. 各受託人數據與透視`)**：
    * 完整展開全港 11 間受託人的平均開支比率、最低開支比率與平均 5 年年率化回報統計表及長條圖，支援按「股票基金 / 混合資產基金 / 債券及貨幣市場基金」分組篩選，避免跨類別比較失真。
    * 整合**全港主流受託人基金「回報 vs 開支」四象限散點圖**，高亮標記用戶當前持有的基金，一眼看清其在同類市場中的性價比定位。
-5. ** MPF指引與操作指南 (`5. MPF 指引與操作指南`)**：
+5. **MPF指引與操作指南 (`5. MPF 指引與操作指南`)**：
    * 以 8 張互動懸停卡片整合積金局公開指引，涵蓋 FER 扣費原理、DIS 自動降風險機制、風險級別（1–7 級）解讀、僱員自選安排（半自由行）、**積金易 (eMPF)** 個人帳戶整合、組合重整時機及 TVC 扣稅上限速查。
 
 
