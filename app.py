@@ -797,7 +797,7 @@ with tab4:
         sorted_summary,
         use_container_width=True,
         hide_index=True,
-        height=(len(sorted_summary) * 35 + 42)
+        height=(len(sorted_summary) * 35 + 38)
     )
 
 
