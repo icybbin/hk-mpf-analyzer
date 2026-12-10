@@ -1,7 +1,7 @@
 # HK MPF Performance & Portfolio Analyzer
 link: [https://hk-mpf-analyzer.streamlit.app/]
 
-> **[English](#english) | [繁中](#繁中)**  
+> **[English](#english) | [繁中版本](#繁中版本)**  
 
 ---
 
@@ -73,7 +73,7 @@ streamlit run app.py
 
 ---
 
-## 繁中
+## 繁中版本
 
 # 香港強積金表現與投資組合分析工具
 
