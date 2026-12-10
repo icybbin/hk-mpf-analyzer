@@ -7,7 +7,7 @@ link: [https://hk-mpf-analyzer.streamlit.app/]
 
 ## English version
 
-### 💡 Motivation & Product Vision
+###  Motivation & Product Vision
 
 In Hong Kong, the Mandatory Provident Fund (MPF) is one of the largest long-term retirement assets for the working population. However, through personal experience managing MPF accounts and observing friends and colleagues, several structural pain points became apparent:
 
@@ -19,7 +19,7 @@ Originally built as a personal tool to evaluate **Manulife** and peer trustee fu
 
 ---
 
-### ✨ Key Design Principles (User-Centric UX)
+###  Key Design Principles (User-Centric UX)
 
 * **Zero AI Latency, 100% Deterministic Financial Math**: Built entirely on `NumPy-Financial` and `Pandas` rather than generative AI, guaranteeing millisecond-level calculation precision, zero hallucinations, and instant slider responsiveness.
 * **Age-Driven Horizon Modeling**: Users simply input their **Current Age**, and the engine automatically calculates the remaining compounding horizon until the statutory MPF withdrawal age of **65**.
@@ -77,7 +77,7 @@ streamlit run app.py
 
 # 香港強積金表現與投資組合分析工具
 
-## 💡 專案緣起與設計初心
+###  專案緣起與設計初心
 
 在香港，強積金（MPF）幾乎是每位打工仔最大的長線退休資產之一。然而，在日常觀察與親身管理強積金的過程中，我發現了幾個普遍卻常被忽略的痛點：
 
@@ -89,7 +89,7 @@ streamlit run app.py
 
 ---
 
-### ✨ 核心設計巧思（從使用者視角出發）
+###  核心設計巧思（從使用者視角出發）
 
 * **零 AI 延遲、100% 確定性金融運算**：摒棄耗時且可能產生幻覺的生成式 AI 依賴，全部採用 `NumPy-Financial` 與 `Pandas` 進行毫秒級精準複利與加權計算，確保每一次拉動滑桿都即時響應。
 * **從「年齡」出發的直覺互動**：使用者無需自行心算距離 65 歲法定提取年齡還有多少年，只需輸入「目前年齡」，系統自動換算剩餘複利滾存期。
