@@ -792,10 +792,14 @@ with tab4:
         fig_ret.update_layout(yaxis_title="", xaxis_title="平均 5 年年率化回報 (%)")
         st.plotly_chart(fig_ret, use_container_width=True)
 
+    sorted_summary = trustee_summary.sort_values("平均開支比率_FER")
     st.dataframe(
-        trustee_summary.sort_values("平均開支比率_FER"),
-        use_container_width=True, hide_index=True
+        sorted_summary,
+        use_container_width=True,
+        hide_index=True,
+        height=(len(sorted_summary) * 35 + 42)
     )
+
 
     # 全港基金性價比散點圖
     st.divider()
