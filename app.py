@@ -145,7 +145,7 @@ st.html("""
         background: transparent !important;
         pointer-events: none !important;
     }
-    /* 左上角側邊欄展開按鈕 (>>)：低調樣式（無紅框），下滑隱藏、上滑出現（JS 控制） */
+    /* 左上角側邊欄展開按鈕 (>>)：灰色框低調樣式（無紅框），下滑隱藏、上滑出現（JS 控制） */
     [data-testid="stSidebarCollapsedControl"],
     [data-testid="stExpandSidebarButton"],
     [data-testid="collapsedControl"] {
@@ -153,7 +153,8 @@ st.html("""
         opacity: 1;
         pointer-events: auto;
         background-color: rgba(128, 128, 128, 0.12) !important;
-        border: none !important;
+        border: 1px solid rgba(128, 128, 128, 0.55) !important;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12) !important;
         border-radius: 8px !important;
         padding: 2px 6px !important;
         margin-top: 4px !important;
