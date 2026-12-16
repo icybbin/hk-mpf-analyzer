@@ -9,55 +9,111 @@ link: [https://hk-mpf-analyzer.streamlit.app/]
 
 ###  Motivation & Product Vision
 
-In Hong Kong, the Mandatory Provident Fund (MPF) is one of the largest long-term retirement assets for the working population. However, through personal experience managing MPF accounts and observing friends and colleagues, several structural pain points became apparent:
+In Hong Kong, the Mandatory Provident Fund (MPF) is one of the largest long-term retirement assets for most working people. Yet through day-to-day observation and managing my own MPF account, I noticed several common but easily overlooked pain points:
 
-1. **Fragmented Data & Lack of Unified Tools**: Fund Expense Ratios (FER), trustee schemes, and historical return figures are scattered across official platforms and individual fund fact sheets, making cross-trustee comparisons difficult for everyday employees.
-2. **Passive Participation & Limited Access to Guidance**: Most employees simply accept the default MPF scheme arranged by their employers upon onboarding and rarely consult licensed MPF intermediaries. Many remain unaware of high management fees silently eroding their retirement savings or lack a beginner-friendly entry point to understand MPF mechanics.
-3. **Underestimated Compounding Fee Drag**: A 0.8%–1.0% difference in annual management fees looks negligible in a single year, yet over a 20- to 30-year compounding horizon, fee drag can cost hundreds of thousands of Hong Kong dollars.
+1. **Highly fragmented information, with no one-stop integrated tool**: Trustees, constituent fund expense ratios (FER), and past-return data are scattered across the MPFA website and individual trustees' fund fact sheets, making it hard for ordinary people to see at a glance where their own fund stands across Hong Kong.
+2. **Passive acceptance and few routes to advice**: Most people's MPF schemes are chosen for them by their employer on joining, and very few ever book an MPF intermediary for advice. As a result, many people hold high-fee funds for years without knowing it, and lack a simple, understandable entry point for learning how the system works.
+3. **Compounding fee drag is hard to feel intuitively**: A management-fee difference of 0.8% or 1% looks negligible in the short term, but compounded over 20 to 30 years it can erode hundreds of thousands of Hong Kong dollars of retirement savings.
 
-Originally built as a personal tool to evaluate **Manulife** and peer trustee funds, this project evolved into an **all-in-one, open-source MPF analytics, portfolio rebalancing, market temperature, and educational web application** designed to empower everyday users with transparent data and actionable insights.
+This project was originally built **to help me evaluate the Manulife MPF scheme chosen by my current employer, along with other trustees' funds, and to plan my asset allocation**. Later, seeing that many friends and colleagues likewise knew little about MPF, I decided to turn it into a **free, open-source web tool combining data lookup, compounding simulations, portfolio rebalancing, market temperature, and practical education**, so anyone can see their MPF position clearly in seconds, on mobile or desktop.
+
+Friends who tried the first version said it was too technical, and people who know nothing about MPF would find it hard to read. A beginner mode was therefore added as an educational entry point and opens by default; the professional mode's original five tabs, sidebar, and calculation logic are fully retained, switchable at the top of the page via "入門版／專業版" (Beginner / Professional). Beginner content is written entirely in written Chinese, readable without Cantonese; it is educational only, simulations are hypothetical scenarios, returns are not guaranteed, it does not constitute investment advice, and it never recommends buying any specific fund.
 
 ---
 
-###  Key Design Principles (User-Centric UX)
+## Beginner Mode
 
-* **Zero AI Latency, 100% Deterministic Financial Math**: Built entirely on `NumPy-Financial` and `Pandas` rather than generative AI, guaranteeing millisecond-level calculation precision, zero hallucinations, and instant slider responsiveness.
-**Streamlined 5-Tab Decision Flow**: Structured around real user decision-making habits—moving logically from **Individual & Multi-Fund Compounding Analysis** ➔ **Portfolio Rebalancing** ➔ **Live Market Conditions** ➔ **Trustee-Wide Data & Quadrant Insights** ➔ **MPF Practical Guide**.
-* **Age-Driven Horizon Modeling**: Users simply input their **Current Age**, and the engine automatically calculates the remaining compounding horizon until the statutory MPF withdrawal age of **65**.
-* **Persistent Context & Beginner Onboarding**: Features a prominent top summary banner displaying active simulation parameters alongside highlighted sidebar toggle cues (`>>`) so first-time and mobile users never miss the input controls.
-* **Dual-Mode Scientific Comparison**:
-  * **Mode A (Same-Market Assumption)**: Locks gross market return across both funds (auto-calibrated by asset class: 7.5% Equity, 5.5% Mixed Assets, 2.5% Bond/Conservative) to isolate the pure, deterministic impact of FER differences.
-  * **Mode B (5-Year Actual Annualized Return)**: Uses geometric mean annualized returns (CAGR) derived from official MPFA calendar-year figures (net of fees, preventing double-deduction) to test whether an active manager's performance justifies higher fees.
-* **Actionable Switching Export**: Calculates exact rebalancing amounts alongside **percentage-to-switch figures (%)** tailored to trustee mobile apps (e.g., Manulife App), complete with one-click UTF-8 CSV export.
-* **Dual-Theme & Mobile-First Responsive UI**: Dynamically adapts to both Light and Dark modes using native CSS theme variables, featuring folder-style tabs, interactive hover-glow cards, and compact mobile media queries (`@media max-width: 768px`).
+The page is organised into numbered sections 01–05 separated by dividers. Interactive areas (guide, fee calculator, checklist) sit inside bordered card containers alternating with plain educational text, so on mobile the action areas and reading areas are easy to tell apart at a glance.
+
+###  Key Design Principles
+
+* **Educate first, analyse second**: Friends said professional mode was "too technical to understand", so beginner mode does not cut professional features; instead it turns the entry point into a guided experience — three minutes to understand where the money goes, then data analysis — lowering the first-step barrier for newcomers.
+* **Awareness-to-action funnel**: Sections progress through "personal situation estimate → how MPF works → plain-language terms → fee compounding simulation → self-check list → misconceptions → professional mode", instead of opening with complex charts that scare users off.
+* **De-jargonised copy**: "Portfolio rebalancing" is explained as "adjusting the proportions of different funds back to the allocation you want", and "annualised return" as "spread out as roughly how much is earned per year on average, not that every year is the same"; the whole page uses written Chinese readable without Cantonese.
+* **Honest, un-preselected interaction**: Questions 3 and 4 do not default to "I know" and show no feedback before answering, so the guide never assumes the user's answers; targeted next steps appear only after a choice, making the Q&A genuinely interactive.
+* **Age-aware default balance**: The default balance scales with age and contributions, so a 57-year-old does not start from only HK$30,000; near retirement the page proactively reminds users that compounding time is short and the gap looks smaller, preventing the misreading that "fees don't matter".
+* **Visible section linkage**: The fee simulation states above the results that it is calculated from the settings above, so users understand where the numbers come from and why a younger age means a larger compounding gap.
+* **No illogical boundaries**: Below the 0.6% benchmark the green frame follows the lower fee and the prompt changes to "already below benchmark"; edge cases such as zero salary and the self-employed checkbox each have matching copy and formulas, leaving no logical dead ends.
+* **Mobile-first mis-tap protection**: Charts lock their axes and hide toolbars, so touching a chart while scrolling the page does not trigger zoom; reference content sits in tabs and FAQs in collapsible sections, shortening the scroll distance.
+* **Data handover without re-typing**: Age, contribution, and balance entered in beginner mode carry into the professional sidebar in one tap, keeping conversion unbroken; the checklist turns green once past the halfway mark to give the next step a push.
+* **Compliance and expectation-setting**: The opening distinguishes MPF from bank deposits, simulation assumptions (5.5% annual return before fees) are stated honestly, and the page reminds users throughout that returns are not guaranteed and this is not investment advice; Hong Kong regulatory details (contribution limits, the DIS 0.95% cap, eMPF, semi-portability) are given accurately so newcomers can check them against payslips and accounts.
+
+---
+
+###  Core Features
+
+1. **3-Minute Newcomer Guide**:
+Question 1 (age slider) and Question 2 (monthly salary input) instantly estimate the years remaining to age 65 and total monthly contributions (employee 5% + employer 5%), noting the HK$3,000 combined contribution cap at a salary of HK$30,000 or above and the employee exemption below HK$7,100.
+A self-employed checkbox sits below the salary input: when ticked, monthly contributions switch to 5% of income, capped at HK$1,500 at a monthly income of HK$30,000 or above and exempt below HK$7,100; the Section 03 simulation and the contribution carried into professional mode update in sync.
+Entering a salary of 0 (unemployed / between jobs) switches the guidance text automatically, explaining that no mandatory contributions are due but existing personal accounts keep investing, compounding, and incurring fund fees; Section 03 still runs as long as there is a balance.
+Question 3 ("Do you know which trustee you use?") and Question 4 ("Do you know which fund you chose?") start unselected, with no feedback shown before answering; every option gives targeted, dynamic feedback: not knowing or being unsure of the trustee points to downloading the "積金易 eMPF" app or checking onboarding documents / the annual benefit statement; not knowing the fund explains how to check the portfolio and that it may already follow the Default Investment Strategy (DIS); using the default arrangement explains DIS features and its 0.95% fee cap; answering "I know" likewise gives confirmation plus a next step.
+
+2. **How MPF Works**:
+A flow explanation: your 5% contribution + employer 5% → into the MPF account → fund purchase → investment in stocks / bonds → account value moves with the market → withdrawal after age 65; with reminders that MPF is not a bank deposit, returns are not guaranteed, and a short-term fall does not mean switching funds immediately.
+"Common Fund Types" and "Core Investment Terms" sit in side-by-side tabs to shorten mobile scrolling: the former explains in plain language what equity / mixed-asset / bond / conservative funds and DIS hold; the latter explains terms such as Fund Expense Ratio (FER), annualised return, and portfolio rebalancing.
+
+3. **Why Fees Matter**:
+The fee calculator is linked to the age, years to 65, and monthly contribution from Section 01, with the linked settings stated above the simulation; the current balance defaults to a rough estimate based on age and contributions (e.g. about HK$130,000 at age 30), and once edited manually it is not overwritten by age adjustments. Within 15 years of retirement, extra text explains that a smaller gap reflects shorter compounding time, not that fees stop mattering.
+Assuming a 5.5% annual return before fees, it compares the user's fee input against a 0.6% low-fee benchmark: side-by-side mobile comparison cards (green frame on the lower-fee side), a highlighted block showing the long-term difference, and a two-line chart of projected balance over the years.
+Boundary handling: when the fee slider goes below 0.6%, the green frame moves to the user's side with a prompt that the fee is already below the benchmark and projected to leave HK$… more in the long run; at exactly 0.6% both sides are green-framed with an equal-amount prompt; negative figures or HK$0 never appear. Charts lock both axes and hide the toolbar, so mobile scrolling does not trigger zoom and titles stay unobscured.
+
+4. **Newcomer Checklist**:
+A 7-item tickable checklist covering looking up the trustee and fund (eMPF app / annual benefit statement), balance, fees, risk level, and consolidating personal accounts.
+Ticking updates a progress bar and "X / 7 items ready" live; from 4/7 items the prompt turns green, encouraging the user to enter professional mode to compare fund performance and fees; completing all items shows a separate completion prompt.
+
+5. **Common Misconceptions**:
+10 collapsible FAQs, with the 4 core questions first: whether to switch to a conservative fund immediately after a fall, the impact of a 1% fee, consolidating old accounts after changing jobs, and how to judge whether portfolio risk is reasonable (using the DIS allocation logic as an objective reference).
+The rest cover whether the highest past return is best, whether an employer-chosen scheme needs no attention, whether young people should buy only equity funds, the Employee Choice Arrangement (semi-portability), and withdrawal age (generally 65, with statutory exceptions such as early retirement at 60 or permanent departure from Hong Kong).
+One combined FAQ, "Unemployed, self-employed, or wanting to save extra (TVC) — how should MPF be handled?", covers in three points: unemployment / job-change gaps, the self-employed 5% contribution limits, and Tax Deductible Voluntary Contributions (TVC) withdrawal restrictions, the HK$60,000 annual tax-deduction cap (shared with qualifying deferred annuities), and the withdrawal flexibility of ordinary voluntary contributions (VC).
+
+6. **Handover to Professional Mode**:
+A single call to action at the bottom of the page, "前往專業版分析我的基金" (Go to professional mode to analyse my fund), scrolls automatically to the top of professional mode and carries the age, monthly contribution, and balance entered in beginner mode into the professional sidebar via session state — no re-typing — with a carried-over prompt shown in the sidebar.
+Developer toolbars such as Fork / GitHub are hidden site-wide; the professional mode mobile sidebar expand button is grey-framed with a near-transparent background, hiding on scroll down and reappearing on scroll up. All professional-mode charts likewise lock their axes and hide their toolbars to prevent scroll mis-taps.
+
+
+---
+
+## Professional Mode
+
+###  Key Design Principles
+
+* **Zero AI latency, 100% deterministic financial maths**: No reliance on slow generative AI that can hallucinate; everything uses `NumPy-Financial` and `Pandas` for millisecond-level, precise compounding and weighted calculations, so every slider movement responds instantly.
+* **A streamlined five-tab flow that follows the decision journey**: Ordered around how Hong Kong employees actually think — **individual and multi-fund compounding comparison** ➔ **rebalancing the existing portfolio** ➔ **live global market temperature** ➔ **Hong Kong-wide trustee data and four-quadrant insights** ➔ **MPF practical guide** — logically connected, with no overlapping features.
+* **Intuitive interaction starting from age**: Users do not need to work out how many years remain until the statutory MPF withdrawal age of 65; they simply enter their current age and the system converts it into the remaining compounding horizon.
+* **Persistent context across tabs and newcomer guidance**: To address the mobile sidebar being collapsed by default and easily missed, a prominent "current simulation settings" status bar sits at the top of the main content and the `>>` expand button at the top left is highlighted, so newcomers see at once how to enter their details and can check their settings whenever they switch tabs.
+* **Dual-mode scientific comparison (isolating fees vs. testing the fund manager)**:
+  * **Mode A (Same-Market Assumption)**: Presets a reasonable pre-fee market return by fund category (7.5% equity, 5.5% mixed assets, 2.5% bond/conservative) to isolate the deterministic erosion that different trustees' management fees (FER) cause to long-term assets.
+  * **Mode B (Past 5-Year Actual Annualised Return)**: Applies the geometric-mean annualised net return (CAGR) calculated from the MPFA's official calendar-year figures (already net of each fund's management fee, with no double deduction), objectively testing whether an active fund's higher fees genuinely translate into outperformance versus peers.
+* **Switching logic matched to Hong Kong trustee apps**: The rebalancing calculator not only computes buy/sell differences but also converts them into the "percentage of that fund to switch out (%)", with one-click UTF-8 CSV export, so users can fill in their trustee app's fund-switching screen by direct reference.
+* **Dual-theme and mobile-responsive adaptation**: Built entirely on Streamlit's native theme variables, adapting cleanly to Light Mode and Dark Mode, with `@media (max-width: 768px)` optimising title spacing and font proportions on mobile screens.
 
 ---
 
 ###  Five Core Modules
 
-1. **Single-Fund & Cross-Trustee Multi-Fund Comparison (`1. 我的基金與同類對比`)**:
-   * Pre-loaded with **446 registered constituent funds across all 11 Hong Kong trustees** (with a built-in smart Excel/CSV parser supporting direct uploads of official MPFA `Fund_Information_Table_result.xlsx` files).
-   * Compare your current fund 1-on-1 against the **Category Lowest-FER Fund**, the **DIS Statutory Fee Cap (0.95%)**, or **Any Custom Fund** (prioritizing funds within your current trustee for intra-scheme switching analysis), with transparent breakdowns of **Total Principal Contributed** vs. **Projected Compounding Returns**.
-   * Includes an integrated **Cross-Trustee Multi-Fund Compounding PK** section allowing side-by-side multi-line trajectory and parameter comparison for up to **5 funds** simultaneously.
-2. **One-Click Portfolio Rebalance Calculator (`2. 強積金組合一鍵重整`)**:
-   * Multi-select constituent funds under a trustee, apply one-click allocation presets (*Aggressive 80/20*, *Balanced 60/40*, *Conservative 30/70*), and compute the **Portfolio Weighted Average FER**.
-   * Generates exact **Switch-In / Switch-Out** amounts and **Trustee App Switching Percentages (%)**, exportable as a UTF-8 CSV checklist.
-3. **Live Market Thermometer & Discipline Reminders (`3. 實時環球市場概況`)**:
-   * Integrates `yfinance` (cached hourly) to track **Global Equities (`ACWI`)**, **US Equities (`^GSPC`)**, **HK Equities (`^HSI`)**, and **Market Volatility (`^VIX`)**.
-   * Visualizes **52-Week Range Position (%)** via semi-circular gauge charts alongside **200-Day Moving Average** trend lines and rule-based discipline reminders tailored to the user's remaining years to retirement (strictly non-advisory).
-4. **Trustee Statistical Overview & Four-Quadrant Scatter Plot (`4. 各受託人數據與透視`)**:
-   * Displays a full-height, zero-truncation summary table and horizontal bar charts comparing average FER, minimum FER, and 5-year annualized returns across all 11 trustees, segmented by asset class (*Equity / Mixed Assets / Bond & Money Market*).
-   * Combines the **Four-Quadrant Peer Scatter Plot** (*5-Year Annualized Return % vs. FER %*) to visualize where your selected fund stands relative to all peer funds in the same category.
-5. **MPF Practical Encyclopedia (`5. MPF 指引與操作指南`)**:
-   * An 8-card interactive guide summarizing MPFA rules on FER deductions, DIS automatic de-risking, Risk Levels (1–7), Employee Choice Arrangement (ECA semi-portability), **eMPF** account consolidation, rebalancing timing, and TVC tax deduction limits.
+1. **My Fund vs. Peers (including cross-trustee multi-fund comparison) (`1. 我的基金與同類對比`)**:
+   * Pre-loaded with the latest official data for **446 registered constituent funds across all 11 Hong Kong trustees** (with support for uploading the MPFA's `Fund_Information_Table_result.xlsx` at any time, automatically skipping header rows and calculating 5-year compound annualised returns).
+   * Supports 1-on-1 comparison against the **lowest-FER fund in the same category**, the **Hong Kong DIS statutory fee cap (0.95%)**, and **any custom fund** (automatically pinning funds within the current trustee to the top, for simulating in-employment internal switching), with a plain-language formula strip breaking down "total principal contributed" versus "projected compounding returns".
+   * An integrated **cross-trustee multi-fund compounding comparison** below lets users select up to **5 funds** from any trustees across Hong Kong and compare compounding trajectory curves and core parameters side by side.
+2. **MPF Portfolio One-Click Rebalance Calculator (`2. 強積金組合一鍵重整`)**:
+   * Freely multi-select constituent funds under a trustee, with one-click reference allocation templates for aggressive / balanced / conservative profiles.
+   * Automatically calculates the portfolio's weighted-average FER and generates concrete switch-in / switch-out amounts plus trustee-app operation percentage references, with one-click CSV instruction-sheet export.
+3. **Live Global Market Overview & Discipline Prompts (`3. 實時環球市場概況`)**:
+   * Tracks **global equities (`ACWI`)**, **US equities (`^GSPC`)**, **Hong Kong equities (`^HSI`)**, and **global volatility (`^VIX`)** via `yfinance` (cached hourly).
+   * Semi-circular temperature gauges visualise each market's **52-week range position (%)**, alongside **200-day moving average** trend charts and objective discipline prompts tied to the user's years remaining to age 65 (with formulas and benchmark limitations stated openly, and absolutely no short-term trading signals).
+4. **Trustee Statistics & Four-Quadrant Insights (`4. 各受託人數據與透視`)**:
+   * Full tables and bar charts of average FER, minimum FER, and average 5-year annualised returns across all 11 Hong Kong trustees, filterable by equity funds / mixed-asset funds / bond and money-market funds to avoid distortion from cross-category comparison.
+   * An integrated **"return vs. fees" four-quadrant scatter plot** for mainstream Hong Kong trustee funds, highlighting the user's current holding so its value-for-money position among peers is clear at a glance.
+5. **MPF Guide & Practical Instructions (`5. MPF 指引與操作指南`)**:
+   * Eight interactive hover cards summarising MPFA public guidance, covering how FER is deducted, the DIS automatic de-risking mechanism, interpreting risk levels (1–7), the Employee Choice Arrangement (semi-portability), **eMPF** personal-account consolidation, rebalancing timing, and a TVC tax-deduction cap quick reference.
 
 
 ---
 
 ###  Tech Stack & Local Setup
 
-* **Frontend & Visualization**: `Streamlit` + `Plotly` (Custom responsive CSS folder tabs, gauge indicators, and hover-glow cards)
-* **Financial & Data Engine**: `Pandas`, `NumPy`, `NumPy-Financial`, `OpenPyXL`, `yfinance`
+* **Frontend & visualisation**: `Streamlit` + `Plotly` (custom responsive CSS folder-style tabs, semi-circular gauges, and hover-glow cards)
+* **Financial & data processing**: `Pandas`, `NumPy`, `NumPy-Financial`, `OpenPyXL`, `yfinance`
 
 ```bash
 # 1. Clone the repository
@@ -67,7 +123,7 @@ cd hk-mpf-analyzer
 # 2. Install dependencies
 pip install -r requirements.txt
 
-# 3. Run the application locally
+# 3. Run the web app locally
 streamlit run app.py
 ```
 
