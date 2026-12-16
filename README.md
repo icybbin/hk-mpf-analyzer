@@ -88,6 +88,7 @@ Mobile view, split into sections 01–05:
 | <img width="300" alt="Beginner mode mobile: newcomer checklist" src="screenshots/beginner-mobile/04-checklist.png" /> | <img width="300" alt="Beginner mode mobile: common misconceptions" src="screenshots/beginner-mobile/05-misconceptions.png" /> |
 
 ---
+
 ## Professional Mode
 
 ###  Key Design Principles
