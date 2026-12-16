@@ -75,6 +75,17 @@ Developer toolbars such as Fork / GitHub are hidden site-wide; the professional 
 
 ## Beginner Mode Visual Interface
 
+Mobile view, split into sections 01–05:
+
+| 01 · 3-Minute Newcomer Guide | 02 · How MPF Works |
+|---|---|
+| <img width="300" alt="Beginner mode mobile: 3-minute newcomer guide" src="screenshots/beginner-mobile/01-guide.png" /> | <img width="300" alt="Beginner mode mobile: how MPF works" src="screenshots/beginner-mobile/02-how-it-works.png" /> |
+| **02 · Common Fund Types** | **03 · Why Fees Matter** |
+| <img width="300" alt="Beginner mode mobile: common fund types" src="screenshots/beginner-mobile/02-fund-types.png" /> | <img width="300" alt="Beginner mode mobile: fee calculator" src="screenshots/beginner-mobile/03-fee-calculator.png" /> |
+| **03 · Fee Impact Chart** | **04 · Newcomer Checklist** |
+| <img width="300" alt="Beginner mode mobile: fee impact chart" src="screenshots/beginner-mobile/03-fee-chart.png" /> | <img width="300" alt="Beginner mode mobile: newcomer checklist" src="screenshots/beginner-mobile/04-checklist.png" /> |
+| **05 · Common Misconceptions** |  |
+| <img width="300" alt="Beginner mode mobile: common misconceptions" src="screenshots/beginner-mobile/05-misconceptions.png" /> |  |
 
 ---
 ## Professional Mode
