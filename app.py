@@ -273,9 +273,21 @@ def render_beginner():
         """, unsafe_allow_html=True)
     with tab_terms:
         st.markdown("**核心投資名詞**")
-        st.table({
-            "專業名稱":["基金開支比率（FER）","年率化回報","組合重整"],
-            "通俗說明":["每年由基金資產扣除的總費用，即基金每年收取的管理成本","把多年回報攤分為平均每年大約賺多少，不代表每年都一樣","把不同基金的比例調整回你希望的分配"]})
+        st.markdown("""
+        <table style="width:100%;border-collapse:collapse;margin:0.25rem 0 1rem 0;">
+          <thead>
+            <tr>
+              <th style="text-align:left;font-weight:700;color:#000;background:#f0f2f6;border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">專業名稱</th>
+              <th style="text-align:left;font-weight:700;color:#000;background:#f0f2f6;border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">通俗說明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td style="border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">基金開支比率（FER）</td><td style="border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">每年由基金資產扣除的總費用，即基金每年收取的管理成本</td></tr>
+            <tr><td style="border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">年率化回報</td><td style="border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">把多年回報攤分為平均每年大約賺多少，不代表每年都一樣</td></tr>
+            <tr><td style="border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">組合重整</td><td style="border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">把不同基金的比例調整回你希望的分配</td></tr>
+          </tbody>
+        </table>
+        """, unsafe_allow_html=True)
     st.divider()
     st.subheader("03｜為什麼收費這麼重要")
     with st.container(border=True):
