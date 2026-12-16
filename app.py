@@ -201,9 +201,11 @@ def render_beginner():
     fig=go.Figure()
     fig.add_trace(go.Scatter(x=yrs,y=[fv(fee,y) for y in yrs],mode="lines",name=f"收費 {fee:.1f}%"))
     fig.add_trace(go.Scatter(x=yrs,y=[fv(0.6,y) for y in yrs],mode="lines",name="收費 0.6%"))
-    fig.update_layout(title="收費高低對預計結餘的影響",xaxis_title="由現在起計的年數",yaxis_title="預計結餘 (HK$)",
-                      height=340,margin=dict(l=10,r=10,t=50,b=10),legend=dict(orientation="h",y=-0.18))
-    st.plotly_chart(fig,use_container_width=True)
+    fig.update_layout(title=dict(text="收費高低對預計結餘的影響",y=0.96,yanchor="top"),
+                      xaxis_title="由現在起計的年數",yaxis_title="預計結餘 (HK$)",
+                      height=380,margin=dict(l=10,r=10,t=60,b=90),
+                      legend=dict(orientation="h",y=-0.32,x=0.5,xanchor="center"))
+    st.plotly_chart(fig,use_container_width=True,config={"displayModeBar":False})
     if years_left<15:
         st.caption(f"注意：你距離 65 歲只有 {years_left} 年，複利累積時間較短，所以差距看似較小；這不代表收費不重要，供款年期愈長，差距會愈大。")
     st.caption("以上按扣除費用前年回報 5.5% 試算，只用作示範收費的影響，不是保證回報，也不構成投資建議。")
