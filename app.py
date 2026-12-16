@@ -191,8 +191,9 @@ def render_beginner():
         with st.expander(q): st.write(a)
     st.divider()
     st.write("搞清楚基本概念之後，可以去專業版睇下你隻基金收費貴唔貴、同類基金點比較。")
-    if st.button("👉 去專業版分析我隻基金",type="primary"):
-        st.session_state["mpf_mode"]="專業版"; st.rerun()
+    def _go_pro():
+        st.session_state["mpf_mode"]="專業版"
+    st.button("👉 去專業版分析我隻基金",type="primary",on_click=_go_pro)
     st.caption("本頁只作教育同試算，唔構成投資建議。")
 
 mode=st.radio("選擇模式",["入門版","專業版"],horizontal=True,key="mpf_mode",help="入門版：白話科普+3分鐘導覽；專業版：原有五大分析功能")
