@@ -57,11 +57,11 @@ st.html("""
         /* 入門版 01-05 章節標題明顯大過正文 (1rem)，與內文拉開層級 */
         h3.beginner-section-title {
             font-size: 1.35rem !important;
-            margin: 0 0 0.55rem 0 !important;
+            margin: 0 0 0.75rem 0 !important;
         }
-        /* 減少章節標題與上方分隔線之間的留白 */
+        /* 章節標題與上方分隔線留白適中，避免太滿 */
         hr.beginner-divider {
-            margin: 0.35rem 0 0.3rem 0 !important;
+            margin: 1rem 0 0.75rem 0 !important;
         }
         /* 3. 縮小立體半框頁籤的內邊距與字體，讓手機橫向滑動更輕巧 */
         [role="tab"] {
