@@ -54,6 +54,15 @@ st.html("""
         .beginner-hero-title {
             font-size: 1.1rem !important;
         }
+        /* 入門版 01-05 章節標題明顯大過正文 (1rem)，與內文拉開層級 */
+        h3.beginner-section-title {
+            font-size: 1.35rem !important;
+            margin: 0 0 0.55rem 0 !important;
+        }
+        /* 減少章節標題與上方分隔線之間的留白 */
+        hr.beginner-divider {
+            margin: 0.35rem 0 0.3rem 0 !important;
+        }
         /* 3. 縮小立體半框頁籤的內邊距與字體，讓手機橫向滑動更輕巧 */
         [role="tab"] {
             padding: 6px 12px !important;
@@ -166,6 +175,20 @@ st.html("""
         z-index: 1000001 !important;
         transition: opacity 0.25s ease, transform 0.25s ease !important;
     }
+
+    /* 入門版 01-05 章節標題與分隔線 */
+    .beginner-divider {
+        border: none !important;
+        border-top: 1px solid rgba(128, 128, 128, 0.25) !important;
+        margin: 1.5rem 0 1rem 0 !important;
+    }
+    .beginner-section-title {
+        font-size: 1.6rem !important;
+        font-weight: 700 !important;
+        line-height: 1.3 !important;
+        margin: 0 0 1rem 0 !important;
+        padding: 0 !important;
+    }
 </style>
 """)
 
@@ -180,8 +203,7 @@ def render_beginner():
       <div style="font-size:1rem;line-height:1.75;opacity:0.92;">強積金不是銀行存款，而是你和僱主每月供款，再交由基金投資。基金賺錢，你的帳戶價值會上升；基金虧損，帳戶價值也會下跌。同時，基金每年會收取費用，收費愈高，長遠被蠶食的金額愈多。用 3 分鐘，看看你的強積金目前是什麼狀況。</div>
     </div>
     """, unsafe_allow_html=True)
-    st.divider()
-    st.subheader("01｜3 分鐘新手導覽")
+    st.markdown('<hr class="beginner-divider"><h3 class="beginner-section-title">01｜3 分鐘新手導覽</h3>', unsafe_allow_html=True)
     with st.container(border=True):
         c1,c2=st.columns(2)
         with c1:
@@ -216,8 +238,7 @@ def render_beginner():
             st.warning("第 4 題：不知道自己選擇了什麼基金時，可登入「積金易 eMPF」應用程式查看帳戶內的基金名稱和所佔百分比，或查閱周年權益報表；如果你從來沒有作出選擇，資金很可能已按「預設投資策略」（DIS）投資。")
         elif know_fund=="使用預設安排":
             st.info("第 4 題：你使用的很可能是「預設投資策略」（DIS）：這是不清楚如何選擇時的預設安排，年齡愈大，風險會自動逐步降低，收費有法定上限 0.95%。它不代表最適合你，建議登入「積金易 eMPF」查看現有基金組合，再判斷風險水平是否合理。")
-    st.divider()
-    st.subheader("02｜強積金運作原理")
+    st.markdown('<hr class="beginner-divider"><h3 class="beginner-section-title">02｜強積金運作原理</h3>', unsafe_allow_html=True)
     flow_first="你自行供款 5%" if self_employed else "你供款 5% ＋ 僱主供款 5%"
     flow_steps=[flow_first,"進入強積金帳戶","買入基金","基金投資股票／債券","帳戶價值隨市場升跌","65 歲後提取"]
     flow_chip="background:#F6F7F9;border:1px solid #E5E7EB;border-radius:999px;padding:0.32rem 0.7rem;font-weight:700;line-height:1.45;white-space:nowrap;"
@@ -293,8 +314,7 @@ def render_beginner():
           </tbody>
         </table>
         """, unsafe_allow_html=True)
-    st.divider()
-    st.subheader("03｜為什麼收費這麼重要")
+    st.markdown('<hr class="beginner-divider"><h3 class="beginner-section-title">03｜為什麼收費這麼重要</h3>', unsafe_allow_html=True)
     with st.container(border=True):
         st.write("收費不是一次過扣除，而是每年慢慢扣除，所以很多人平時完全察覺不到。調整以下數字，看看收費高低在長遠會相差多少：")
         suggested_bal=int(round(monthly*12*max(age-22,0)*0.7/10000)*10000) if monthly else int(st.session_state.get("beginner_bal",30000))
@@ -354,8 +374,7 @@ def render_beginner():
         if years_left<15:
             st.caption(f"注意：你距離 65 歲只有 {years_left} 年，複利累積時間較短，所以差距看似較小；這不代表收費不重要，供款年期愈長，差距會愈大。")
         st.caption("以上按扣除費用前年回報 5.5% 試算，只用作示範收費的影響，不是保證回報，也不構成投資建議。")
-    st.divider()
-    st.subheader("04｜新手檢查清單")
+    st.markdown('<hr class="beginner-divider"><h3 class="beginner-section-title">04｜新手檢查清單</h3>', unsafe_allow_html=True)
     with st.container(border=True):
         checks=["我使用哪一家受託人？（可在積金易應用程式／周年權益報表查閱）","我買了哪幾隻基金？各佔多少百分比？","基金每年收費（基金開支比率）是多少？","基金主要買股票、債券，還是兩者都有？","以我的年齡來看，這個風險水平是否合理？","我有沒有舊僱主留下的個人帳戶尚未整合？","我是否一直使用預設安排，但從來沒有查看過？"]
         done=sum(1 for i,q in enumerate(checks,1) if st.checkbox(f"{i}. {q}",key=f"beginner_check_{i}"))
@@ -366,8 +385,7 @@ def render_beginner():
             st.success("你已掌握超過一半的關鍵資料！現在點擊下方按鈕進入專業版，就可以直接對比你的基金表現與收費；未完成項目可之後再補查。")
         elif done>0:
             st.caption("逐項查清並勾選，完成過半後便具備進入專業版分析的基礎資料。")
-    st.divider()
-    st.subheader("05｜新手常見誤解")
+    st.markdown('<hr class="beginner-divider"><h3 class="beginner-section-title">05｜新手常見誤解</h3>', unsafe_allow_html=True)
     faqs=[
           ('強積金下跌了，是否應該立即轉去保守基金？','不一定。在低位轉出等於鎖定虧損；應先考慮距離退休還有多少年，以及原本的風險水平是否合理。'),
           ('收費只是 1%，應該沒有什麼影響吧？','每年收取 1%、供款幾十年，在複利效應下可以相差幾十萬港元，上面的試算便可以看見。'),
