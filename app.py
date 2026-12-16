@@ -214,7 +214,10 @@ def render_beginner():
             st.info("第 4 題：你使用的很可能是「預設投資策略」（DIS）：這是不清楚如何選擇時的預設安排，年齡愈大，風險會自動逐步降低，收費有法定上限 0.95%。它不代表最適合你，建議登入「積金易 eMPF」查看現有基金組合，再判斷風險水平是否合理。")
     st.divider()
     st.subheader("02｜強積金運作原理")
-    st.markdown("**你供款 5% ＋ 僱主供款 5% → 進入強積金帳戶 → 買入基金 → 基金投資股票／債券 → 帳戶價值隨市場升跌 → 65 歲後提取**")
+    if self_employed:
+        st.markdown("**你自行供款 5% → 進入強積金帳戶 → 買入基金 → 基金投資股票／債券 → 帳戶價值隨市場升跌 → 65 歲後提取**")
+    else:
+        st.markdown("**你供款 5% ＋ 僱主供款 5% → 進入強積金帳戶 → 買入基金 → 基金投資股票／債券 → 帳戶價值隨市場升跌 → 65 歲後提取**")
     st.markdown("**影響你帳戶表現的三個關鍵：**")
     if years_left>20:
         third_title="距離退休愈遠，愈有時間消化波動"
@@ -226,16 +229,22 @@ def render_beginner():
         third_title="距離退休愈遠，愈有時間消化波動"
         third_body=f"你距離 65 歲還有 {years_left} 年，年期愈長愈能承受較大起伏；接近 65 歲時，重點會轉向守住本金。"
     st.markdown(f"""
+    <style>
+      .beginner-key-card{{min-height:10.25rem;}}
+      @media (max-width:760px){{.beginner-key-card{{min-height:0;}}.beginner-key-spacer{{display:none;}}}}
+    </style>
     <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin:0.35rem 0 0.9rem 0;align-items:stretch;">
-      <div style="flex:1 1 220px;border:1px solid rgba(128,128,128,0.35);border-radius:8px;padding:0.9rem 1rem;box-sizing:border-box;">
+      <div class="beginner-key-card" style="flex:1 1 220px;border:1px solid rgba(128,128,128,0.35);border-radius:8px;padding:0.9rem 1rem;box-sizing:border-box;">
+        <div class="beginner-key-spacer" aria-hidden="true" style="height:1.38rem;margin-bottom:0.5rem;visibility:hidden;"></div>
         <div style="font-weight:700;line-height:1.45;margin-bottom:0.45rem;">會升會跌，不是定期存款</div>
         <div style="line-height:1.65;opacity:0.92;">帳戶價值跟隨基金投資的市場價格浮動，不會固定派息，也不會保本。</div>
       </div>
-      <div style="flex:1 1 220px;border:1px solid rgba(128,128,128,0.35);border-radius:8px;padding:0.9rem 1rem;box-sizing:border-box;">
+      <div class="beginner-key-card" style="flex:1 1 220px;border:1px solid rgba(128,128,128,0.35);border-radius:8px;padding:0.9rem 1rem;box-sizing:border-box;">
+        <div class="beginner-key-spacer" aria-hidden="true" style="height:1.38rem;margin-bottom:0.5rem;visibility:hidden;"></div>
         <div style="font-weight:700;line-height:1.45;margin-bottom:0.45rem;">短期下跌不等於要立即轉走</div>
         <div style="line-height:1.65;opacity:0.92;">轉換基金等同鎖定當時價格；頻繁追高殺低，反而容易錯過反彈。</div>
       </div>
-      <div style="flex:1 1 220px;border:1px solid rgba(70,130,180,0.45);border-radius:8px;padding:0.9rem 1rem;box-sizing:border-box;background:rgba(70,130,180,0.08);">
+      <div class="beginner-key-card" style="flex:1 1 220px;border:1px solid rgba(70,130,180,0.45);border-radius:8px;padding:0.9rem 1rem;box-sizing:border-box;background:rgba(70,130,180,0.08);">
         <div style="display:inline-block;font-size:0.78rem;font-weight:700;line-height:1.3;color:#2f6f9f;background:rgba(70,130,180,0.14);border:1px solid rgba(70,130,180,0.35);border-radius:999px;padding:0.12rem 0.55rem;margin-bottom:0.5rem;">你的階段</div>
         <div style="font-weight:700;line-height:1.45;margin-bottom:0.45rem;">{third_title}</div>
         <div style="line-height:1.65;opacity:0.92;">{third_body}</div>
