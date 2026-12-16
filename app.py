@@ -246,7 +246,7 @@ def render_beginner():
     st.markdown(f"""
     <style>
       .beginner-flow{{margin:0.35rem 0 0.9rem 0;display:flex;flex-wrap:wrap;align-items:center;gap:0.45rem;}}
-      .beginner-flow-chip{{background:rgba(128,128,128,0.12);color:var(--text-color);border:1px solid rgba(128,128,128,0.35);border-radius:999px;padding:0.32rem 0.7rem;font-weight:700;line-height:1.45;white-space:nowrap;}}
+      .beginner-flow-chip{{background:rgba(128,128,128,0.08);color:var(--text-color);border:1px solid rgba(128,128,128,0.35);border-radius:999px;padding:0.32rem 0.7rem;font-weight:700;line-height:1.45;white-space:nowrap;}}
       .beginner-flow-arrow{{color:#9CA3AF;font-weight:700;line-height:1;}}
       .beginner-flow-arrow::before{{content:"→";}}
       @media (max-width:640px){{
