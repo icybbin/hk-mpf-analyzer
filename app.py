@@ -216,9 +216,9 @@ def render_beginner():
     st.subheader("02｜強積金運作原理")
     flow_first="你自行供款 5%" if self_employed else "你供款 5% ＋ 僱主供款 5%"
     flow_steps=[flow_first,"進入強積金帳戶","買入基金","基金投資股票／債券","帳戶價值隨市場升跌","65 歲後提取"]
-    flow_chip="background:#fff;border:1px solid #E5E7EB;border-radius:999px;padding:0.32rem 0.7rem;font-weight:700;line-height:1.45;white-space:nowrap;"
+    flow_chip="background:#F6F7F9;border:1px solid #E5E7EB;border-radius:999px;padding:0.32rem 0.7rem;font-weight:700;line-height:1.45;white-space:nowrap;"
     flow_arrow='<span aria-hidden="true" style="color:#9CA3AF;font-weight:700;">→</span>'
-    st.markdown(f'''<div style="background:#F6F7F9;border:1px solid #E5E7EB;border-radius:8px;padding:0.65rem 0.75rem;margin:0.35rem 0 0.9rem 0;display:flex;flex-wrap:wrap;align-items:center;gap:0.45rem;">{flow_arrow.join(f'<span style="{flow_chip}">{step}</span>' for step in flow_steps)}</div>''',unsafe_allow_html=True)
+    st.markdown(f'''<div style="margin:0.35rem 0 0.9rem 0;display:flex;flex-wrap:wrap;align-items:center;gap:0.45rem;">{flow_arrow.join(f'<span style="{flow_chip}">{step}</span>' for step in flow_steps)}</div>''',unsafe_allow_html=True)
     st.markdown("**影響你帳戶表現的三個關鍵：**")
     if years_left>20:
         third_title="距離退休愈遠，愈有時間消化波動"
