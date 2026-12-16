@@ -254,9 +254,23 @@ def render_beginner():
     tab_funds,tab_terms=st.tabs(["常見基金種類","核心投資名詞"])
     with tab_funds:
         st.markdown("**我的錢買了什麼？**")
-        st.table({
-            "基金種類":["股票基金","混合資產基金","債券基金","保守／貨幣市場基金","預設投資策略（DIS）"],
-            "通俗說明":["主要買股票，長遠增長潛力較高，短期波幅較大","股票加債券，風險和回報介乎兩者之間","主要買債券，通常較穩定，長遠增長較慢","波幅較低，但回報可能追不上通脹","不清楚如何選擇時的預設安排，年齡愈大，風險自動逐步降低"]})
+        st.markdown("""
+        <table style="width:100%;border-collapse:collapse;margin:0.25rem 0 1rem 0;">
+          <thead>
+            <tr>
+              <th style="text-align:left;font-weight:700;color:#000;background:#f0f2f6;border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">基金種類</th>
+              <th style="text-align:left;font-weight:700;color:#000;background:#f0f2f6;border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">通俗說明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td style="border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">股票基金</td><td style="border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">主要買股票，長遠增長潛力較高，短期波幅較大</td></tr>
+            <tr><td style="border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">混合資產基金</td><td style="border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">股票加債券，風險和回報介乎兩者之間</td></tr>
+            <tr><td style="border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">債券基金</td><td style="border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">主要買債券，通常較穩定，長遠增長較慢</td></tr>
+            <tr><td style="border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">保守／貨幣市場基金</td><td style="border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">波幅較低，但回報可能追不上通脹</td></tr>
+            <tr><td style="border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">預設投資策略（DIS）</td><td style="border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">不清楚如何選擇時的預設安排，年齡愈大，風險自動逐步降低</td></tr>
+          </tbody>
+        </table>
+        """, unsafe_allow_html=True)
     with tab_terms:
         st.markdown("**核心投資名詞**")
         st.table({
