@@ -306,7 +306,7 @@ def render_beginner():
             <tr><td style="border:1px solid rgba(128,128,128,0.35);padding:0.38rem 0.6rem;">混合資產基金</td><td style="border:1px solid rgba(128,128,128,0.35);padding:0.38rem 0.6rem;">股票加債券，風險和回報介乎兩者之間</td></tr>
             <tr><td style="border:1px solid rgba(128,128,128,0.35);padding:0.38rem 0.6rem;">債券基金</td><td style="border:1px solid rgba(128,128,128,0.35);padding:0.38rem 0.6rem;">主要買債券，通常較穩定，長遠增長較慢</td></tr>
             <tr><td style="border:1px solid rgba(128,128,128,0.35);padding:0.38rem 0.6rem;">保守／貨幣市場基金</td><td style="border:1px solid rgba(128,128,128,0.35);padding:0.38rem 0.6rem;">波幅較低，但回報可能追不上通脹</td></tr>
-            <tr><td style="border:1px solid rgba(128,128,128,0.35);padding:0.38rem 0.6rem;">預設投資策略（DIS）</td><td style="border:1px solid rgba(128,128,128,0.35);padding:0.38rem 0.6rem;">不清楚如何選擇時的預設安排，年齡愈大，風險自動逐步降低</td></tr>
+            <tr><td style="border:1px solid rgba(128,128,128,0.35);padding:0.38rem 0.45rem;white-space:nowrap;">預設投資策略(DIS)</td><td style="border:1px solid rgba(128,128,128,0.35);padding:0.38rem 0.6rem;">不清楚如何選擇時的預設安排，年齡愈大，風險自動逐步降低</td></tr>
           </tbody>
         </table>
         """, unsafe_allow_html=True)
