@@ -42,8 +42,9 @@ st.html("""
     @media (max-width: 768px) {
         /* 1. 縮小頂部網頁主標題，避免在手機上折成三行 */
         h1 {
-            font-size: 1.55rem !important;
+            font-size: 1.3rem !important;
             line-height: 1.3 !important;
+            text-wrap: balance !important;
         }
         /* 2. 縮小各分頁副標題 */
         h2, h3 {
@@ -154,33 +155,68 @@ def render_beginner():
     years_left=65-age
     monthly=min(salary,30000)*0.10 if salary>=7100 else min(salary,30000)*0.05
     st.success(f"你距離 65 歲還有 **{years_left} 年**；按月薪估算，你和僱主每月合共大約供款 **HK${monthly:,.0f}**（月薪 HK$30,000 或以上，合共供款上限為 HK$3,000；月薪低於 HK$7,100，僱員可免供款）。")
-    if know_trustee!="知道" or know_fund=="不知道":
-        st.info("不知道也很常見，很多人入職時由公司安排，之後便沒有再查看。第一步：登入「積金易 eMPF」應用程式，或查看周年權益報表，便可查到受託人、基金和結餘。")
-    if know_fund=="使用預設安排":
-        st.info("你使用的很可能是「預設投資策略」（DIS）：這是不清楚如何選擇時的預設安排，年齡愈大，風險會自動逐步降低，收費有法定上限 0.95%。")
+    if know_trustee=="知道":
+        st.success("第 3 題：你已知道受託人是哪一家，第一步已完成。之後查看基金和收費時，可直接登入該受託人或「積金易 eMPF」的帳戶核對。")
+    elif know_trustee=="不知道":
+        st.warning("第 3 題：不知道受託人也很常見，很多人入職時由公司安排，之後便沒有再查看。建議先下載「積金易 eMPF」應用程式登入查看，或翻查公司入職文件／周年權益報表，確認受託人是哪一家，這是查看基金和收費的第一步。")
+    else:
+        st.warning("第 3 題：不肯定受託人是哪一家時，建議先下載「積金易 eMPF」應用程式登入核對，或翻查公司入職文件／周年權益報表確認，避免之後查看基金和收費時找錯帳戶。")
+    if know_fund=="知道":
+        st.success("第 4 題：你已知道自己選擇了什麼基金。建議記下基金名稱、所佔百分比和每年收費（基金開支比率），稍後可在專業版與同類基金比較。")
+    elif know_fund=="不知道":
+        st.warning("第 4 題：不知道自己選擇了什麼基金時，可登入「積金易 eMPF」應用程式查看帳戶內的基金名稱和所佔百分比，或查閱周年權益報表；如果你從來沒有作出選擇，資金很可能已按「預設投資策略」（DIS）投資。")
+    else:
+        st.info("第 4 題：你使用的很可能是「預設投資策略」（DIS）：這是不清楚如何選擇時的預設安排，年齡愈大，風險會自動逐步降低，收費有法定上限 0.95%。它不代表最適合你，建議登入「積金易 eMPF」查看現有基金組合，再判斷風險水平是否合理。")
     st.subheader("強積金到底是什麼？")
     st.markdown("**你供款 5% ＋ 僱主供款 5% → 進入強積金帳戶 → 買入基金 → 基金投資股票／債券 → 帳戶價值隨市場升跌 → 65 歲後提取**")
     st.write("請記住三點：強積金不保證賺錢；它不是存放在銀行收取利息；短期下跌不代表一定要立即轉換基金。年齡愈輕，通常有較長時間承受市場波動；接近退休時，則需要更重視風險。")
-    st.subheader("我的錢買了什麼？（通俗說明）")
+    st.subheader("常見名詞與基金種類（通俗說明）")
+    st.markdown("**常見基金種類：我的錢買了什麼？**")
     st.table({
-        "專業名稱":["股票基金","混合資產基金","債券基金","保守／貨幣市場基金","預設投資策略（DIS）","基金開支比率（FER）","年率化回報","組合重整"],
-        "通俗說明":["主要買股票，長遠增長潛力較高，短期波幅較大","股票加債券，風險和回報介乎兩者之間","主要買債券，通常較穩定，長遠增長較慢","波幅較低，但回報可能追不上通脹","不清楚如何選擇時的預設安排，年齡愈大，風險自動逐步降低","每年由基金資產扣除的總費用，即基金每年收取的管理成本","把多年回報攤分為平均每年大約賺多少，不代表每年都一樣","把不同基金的比例調整回你希望的分配"]})
+        "基金種類":["股票基金","混合資產基金","債券基金","保守／貨幣市場基金","預設投資策略（DIS）"],
+        "通俗說明":["主要買股票，長遠增長潛力較高，短期波幅較大","股票加債券，風險和回報介乎兩者之間","主要買債券，通常較穩定，長遠增長較慢","波幅較低，但回報可能追不上通脹","不清楚如何選擇時的預設安排，年齡愈大，風險自動逐步降低"]})
+    st.markdown("**核心投資名詞**")
+    st.table({
+        "專業名稱":["基金開支比率（FER）","年率化回報","組合重整"],
+        "通俗說明":["每年由基金資產扣除的總費用，即基金每年收取的管理成本","把多年回報攤分為平均每年大約賺多少，不代表每年都一樣","把不同基金的比例調整回你希望的分配"]})
     st.subheader("收費為什麼這麼重要？")
     st.write("收費不是一次過扣除，而是每年慢慢扣除，所以很多人平時完全察覺不到。調整以下數字，看看收費高低在長遠會相差多少：")
-    bal=st.number_input("你目前的帳戶結餘大約是多少？(HK$)",0,10000000,30000,5000)
+    suggested_bal=int(round(monthly*12*max(age-22,0)*0.7/10000)*10000)
+    if "beginner_bal" not in st.session_state or st.session_state.get("beginner_bal_suggested")==st.session_state.get("beginner_bal"):
+        st.session_state["beginner_bal"]=suggested_bal
+    st.session_state["beginner_bal_suggested"]=suggested_bal
+    bal=st.number_input("你目前的帳戶結餘大約是多少？(HK$)",0,10000000,step=5000,key="beginner_bal",
+                        help="預設結餘會按你的年齡和每月供款粗略估算，方便示範；請改為你帳戶的實際結餘。")
     fee=st.slider("你的基金每年收費大約是多少？(%)",0.2,2.5,1.2,0.1)
-    def fv(f):
-        r=(0.055-f/100)/12; n=years_left*12
+    st.info(f"以下試算已自動連動你上方的設定：年齡 {age} 歲，距離 65 歲還有 {years_left} 年；每月合共供款 HK${monthly:,.0f}；目前結餘 HK${bal:,.0f}。年齡愈輕、供款年期愈長，收費差距經複利累積後會愈大。")
+    def fv(f,years=None):
+        r=(0.055-f/100)/12; n=(years_left if years is None else years)*12
         return bal*(1+r)**n + (monthly*((1+r)**n-1)/r if r else monthly*n)
-    hi,lo=fv(fee),fv(0.6)
+    cur,low=fv(fee),fv(0.6)
     m1,m2,m3=st.columns(3)
-    m1.metric(f"收費 {fee:.1f}% 預計金額",f"HK${hi:,.0f}")
-    m2.metric("收費 0.6% 預計金額",f"HK${lo:,.0f}")
-    m3.metric("相差",f"HK${max(lo-hi,0):,.0f}")
+    m1.metric(f"收費 {fee:.1f}% 預計金額",f"HK${cur:,.0f}")
+    m2.metric("收費 0.6% 預計金額",f"HK${low:,.0f}")
+    m3.metric("兩者相差",f"HK${abs(low-cur):,.0f}")
+    yrs=list(range(years_left+1))
+    fig=go.Figure()
+    fig.add_trace(go.Scatter(x=yrs,y=[fv(fee,y) for y in yrs],mode="lines",name=f"收費 {fee:.1f}%"))
+    fig.add_trace(go.Scatter(x=yrs,y=[fv(0.6,y) for y in yrs],mode="lines",name="收費 0.6%"))
+    fig.update_layout(title="收費高低對預計結餘的影響",xaxis_title="由現在起計的年數",yaxis_title="預計結餘 (HK$)",
+                      height=340,margin=dict(l=10,r=10,t=50,b=10),legend=dict(orientation="h",y=-0.18))
+    st.plotly_chart(fig,use_container_width=True)
+    if years_left<15:
+        st.caption(f"注意：你距離 65 歲只有 {years_left} 年，複利累積時間較短，所以差距看似較小；這不代表收費不重要，供款年期愈長，差距會愈大。")
     st.caption("以上按扣除費用前年回報 5.5% 試算，只用作示範收費的影響，不是保證回報，也不構成投資建議。")
     st.subheader("新手檢查清單")
-    for i,q in enumerate(["我使用哪一家受託人？（可在積金易應用程式／周年權益報表查閱）","我買了哪幾隻基金？各佔多少百分比？","基金每年收費（基金開支比率）是多少？","基金主要買股票、債券，還是兩者都有？","以我的年齡來看，這個風險水平是否合理？","我有沒有舊僱主留下的個人帳戶尚未整合？","我是否一直使用預設安排，但從來沒有查看過？"],1):
-        st.checkbox(f"{i}. {q}",key=f"beginner_check_{i}")
+    checks=["我使用哪一家受託人？（可在積金易應用程式／周年權益報表查閱）","我買了哪幾隻基金？各佔多少百分比？","基金每年收費（基金開支比率）是多少？","基金主要買股票、債券，還是兩者都有？","以我的年齡來看，這個風險水平是否合理？","我有沒有舊僱主留下的個人帳戶尚未整合？","我是否一直使用預設安排，但從來沒有查看過？"]
+    done=sum(1 for i,q in enumerate(checks,1) if st.checkbox(f"{i}. {q}",key=f"beginner_check_{i}"))
+    st.progress(done/len(checks),text=f"已完成 {done} / {len(checks)} 項準備")
+    if done==len(checks):
+        st.success("你已完成全部準備，可以點擊下方按鈕進入專業版進行診斷。")
+    elif done>len(checks)/2:
+        st.info("你已具備大部分基礎資料，可以點擊下方按鈕進入專業版進行診斷；未完成項目可之後再補查。")
+    elif done>0:
+        st.caption("逐項查清並勾選，完成過半後便具備進入專業版分析的基礎資料。")
     st.subheader("新手常見誤解")
     faqs=[("強積金下跌了，是否應該立即轉去保守基金？","不一定。在低位轉出等於鎖定虧損；應先考慮距離退休還有多少年，以及原本的風險水平是否合理。"),
           ("收費只是 1%，應該沒有什麼影響吧？","每年收取 1%、供款幾十年，在複利效應下可以相差幾十萬港元，上面的試算便可以看見。"),
