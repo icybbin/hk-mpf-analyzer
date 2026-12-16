@@ -238,24 +238,40 @@ def render_beginner():
             r=(0.055-f/100)/12; n=(years_left if years is None else years)*12
             return bal*(1+r)**n + (monthly*((1+r)**n-1)/r if r else monthly*n)
         cur,low=fv(fee),fv(0.6)
+        # 收費較低的一方以綠框標示；滑桿低於或等於 0.6% 基準時，邏輯不可反轉，亦不顯示負數
+        fee_r=round(fee,1)
+        cur_is_low=fee_r<=0.6
+        cur_border="1.5px solid #1a9e54" if cur_is_low else "1px solid rgba(128,128,128,.35)"
+        cur_color="#1a9e54" if cur_is_low else "#8a8a8a"
+        low_border="1px solid rgba(128,128,128,.35)" if fee_r<0.6 else "1.5px solid #1a9e54"
+        low_color="#8a8a8a" if fee_r<0.6 else "#1a9e54"
+        if fee_r<0.6:
+            diff_bg,diff_border="rgba(26,158,84,.12)","rgba(26,158,84,.55)"
+            diff_text=f"你的收費已低於 0.6% 低收費基準，長遠預計多 HK${cur-low:,.0f}"
+        elif fee_r==0.6:
+            diff_bg,diff_border="rgba(26,158,84,.12)","rgba(26,158,84,.55)"
+            diff_text="你的收費等於 0.6% 低收費基準，兩者預計金額相同"
+        else:
+            diff_bg,diff_border="rgba(239,85,59,.12)","rgba(239,85,59,.55)"
+            diff_text=f"長遠相差 HK${low-cur:,.0f}"
         st.html(f"""
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0;">
-          <div style="flex:1 1 140px;border:1px solid rgba(128,128,128,.35);border-radius:10px;padding:12px;text-align:center;">
-            <div style="font-size:13px;opacity:.75;">收費 {fee:.1f}% 預計金額</div>
-            <div style="font-size:1.35rem;font-weight:700;color:#8a8a8a;">HK${cur:,.0f}</div>
+          <div style="flex:1 1 140px;border:{cur_border};border-radius:10px;padding:12px;text-align:center;">
+            <div style="font-size:13px;opacity:.85;">你的收費 {fee:.1f}% 預計金額</div>
+            <div style="font-size:1.35rem;font-weight:700;color:{cur_color};">HK${cur:,.0f}</div>
           </div>
-          <div style="flex:1 1 140px;border:1.5px solid #1a9e54;border-radius:10px;padding:12px;text-align:center;">
-            <div style="font-size:13px;opacity:.85;">收費 0.6% 預計金額</div>
-            <div style="font-size:1.35rem;font-weight:700;color:#1a9e54;">HK${low:,.0f}</div>
+          <div style="flex:1 1 140px;border:{low_border};border-radius:10px;padding:12px;text-align:center;">
+            <div style="font-size:13px;opacity:.85;">0.6% 低收費基準預計金額</div>
+            <div style="font-size:1.35rem;font-weight:700;color:{low_color};">HK${low:,.0f}</div>
           </div>
         </div>
-        <div style="background:rgba(239,85,59,.12);border:1px solid rgba(239,85,59,.55);border-radius:10px;padding:10px;text-align:center;font-weight:700;">
-          長遠相差 HK${abs(low-cur):,.0f}
+        <div style="background:{diff_bg};border:1px solid {diff_border};border-radius:10px;padding:10px;text-align:center;font-weight:700;">
+          {diff_text}
         </div>""")
         yrs=list(range(years_left+1))
         fig=go.Figure()
-        fig.add_trace(go.Scatter(x=yrs,y=[fv(fee,y) for y in yrs],mode="lines",name=f"收費 {fee:.1f}%"))
-        fig.add_trace(go.Scatter(x=yrs,y=[fv(0.6,y) for y in yrs],mode="lines",name="收費 0.6%"))
+        fig.add_trace(go.Scatter(x=yrs,y=[fv(fee,y) for y in yrs],mode="lines",name=f"你的收費 {fee:.1f}%",line=dict(color=cur_color,width=3)))
+        fig.add_trace(go.Scatter(x=yrs,y=[fv(0.6,y) for y in yrs],mode="lines",name="0.6% 低收費基準",line=dict(color=low_color,width=3)))
         fig.update_layout(title=dict(text="收費高低對預計結餘的影響",y=0.96,yanchor="top"),
                           xaxis_title="由現在起計的年數",yaxis_title="預計結餘 (HK$)",
                           height=380,margin=dict(l=10,r=10,t=60,b=90),
