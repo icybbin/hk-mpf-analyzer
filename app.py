@@ -215,7 +215,32 @@ def render_beginner():
     st.divider()
     st.subheader("02｜強積金運作原理")
     st.markdown("**你供款 5% ＋ 僱主供款 5% → 進入強積金帳戶 → 買入基金 → 基金投資股票／債券 → 帳戶價值隨市場升跌 → 65 歲後提取**")
-    st.markdown("請記住三點：\n\n1. 強積金不保證賺錢，它不是存放在銀行收取利息，帳戶價值會隨市場升跌。\n2. 短期下跌不代表一定要立即轉換基金，應先考慮自己的投資年期與承受能力。\n3. 年齡愈輕，通常有較長時間承受市場波動；接近退休時，則需要更重視風險。")
+    st.markdown("**看懂這三件事，再決定要不要轉基金：**")
+    if years_left>20:
+        third_title="距離退休愈遠，愈有時間消化波動"
+        third_body=f"你距離 65 歲還有 {years_left} 年，屬於長線投資期，通常有較充裕的時間消化短期市場波動。"
+    elif years_left<=10:
+        third_title="接近退休，重點轉向守住本金"
+        third_body=f"你距離 65 歲還有 {years_left} 年，投資年期較短，應更重視風險，避免臨近提取前承受過大跌幅。"
+    else:
+        third_title="距離退休愈遠，愈有時間消化波動"
+        third_body=f"你距離 65 歲還有 {years_left} 年，年期愈長愈能承受較大起伏；接近 65 歲時，重點會轉向守住本金。"
+    st.markdown(f"""
+    <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin:0.35rem 0 0.9rem 0;align-items:stretch;">
+      <div style="flex:1 1 220px;border:1px solid rgba(128,128,128,0.35);border-radius:8px;padding:0.9rem 1rem;box-sizing:border-box;">
+        <div style="font-weight:700;line-height:1.45;margin-bottom:0.45rem;">會升會跌，不是定期存款</div>
+        <div style="line-height:1.65;opacity:0.92;">帳戶價值跟隨基金投資的市場價格浮動，不會固定派息，也不會保本。</div>
+      </div>
+      <div style="flex:1 1 220px;border:1px solid rgba(128,128,128,0.35);border-radius:8px;padding:0.9rem 1rem;box-sizing:border-box;">
+        <div style="font-weight:700;line-height:1.45;margin-bottom:0.45rem;">短期下跌不等於要立即轉走</div>
+        <div style="line-height:1.65;opacity:0.92;">轉換基金等同鎖定當時價格；頻繁追高殺低，反而容易錯過反彈。</div>
+      </div>
+      <div style="flex:1 1 220px;border:1px solid rgba(239,85,59,0.55);border-radius:8px;padding:0.9rem 1rem;box-sizing:border-box;background:rgba(239,85,59,0.07);">
+        <div style="font-weight:700;line-height:1.45;margin-bottom:0.45rem;">{third_title}</div>
+        <div style="line-height:1.65;opacity:0.92;">{third_body}</div>
+      </div>
+    </div>
+    """, unsafe_allow_html=True)
     tab_funds,tab_terms=st.tabs(["常見基金種類","核心投資名詞"])
     with tab_funds:
         st.markdown("**我的錢買了什麼？**")
