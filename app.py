@@ -81,11 +81,11 @@ st.html("""
             font-size: 12.5px !important;
             line-height: 1.6 !important;
         }
-        /* 6. 收緊手機端主畫面的左右邊距，增加內容顯示寬度 */
+        /* 6. 收緊手機端主畫面的左右邊距與頂部留白，讓首屏更緊湊 */
         .block-container {
             padding-left: 1rem !important;
             padding-right: 1rem !important;
-            padding-top: 3.6rem !important;
+            padding-top: 1.5rem !important;
         }
     }
     
