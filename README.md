@@ -73,6 +73,10 @@ Developer toolbars such as Fork / GitHub are hidden site-wide; the professional 
 
 ---
 
+## Beginner Mode Visual Interface
+
+
+---
 ## Professional Mode
 
 ###  Key Design Principles
@@ -263,7 +267,7 @@ This application is developed solely for personal data analysis, financial simul
 ---
 
 
-### 視覺界面
+### 專業版視覺界面
 1. 主頁面（1）：含左側信息錄入+第一部分 我的基金與同類對比
 <img width="853" height="427" alt="image" src="https://github.com/user-attachments/assets/4d59843e-feb3-4bb3-a889-3280eaa2568d" />
 
