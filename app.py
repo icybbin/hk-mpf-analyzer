@@ -50,6 +50,10 @@ st.html("""
         h2, h3 {
             font-size: 1.15rem !important;
         }
+        /* 入門版開頭標題細過主標題 (1.3rem) */
+        .beginner-hero-title {
+            font-size: 1.1rem !important;
+        }
         /* 3. 縮小立體半框頁籤的內邊距與字體，讓手機橫向滑動更輕巧 */
         [role="tab"] {
             padding: 6px 12px !important;
@@ -172,7 +176,7 @@ def render_beginner():
     <div style="position:relative;margin:0.4rem 0 0.2rem 0;padding:1.15rem 1.35rem 1.2rem 1.5rem;border-left:4px solid #EF553B;border-radius:8px;background:linear-gradient(100deg,rgba(239,85,59,0.10) 0%,rgba(239,85,59,0.045) 55%,rgba(239,85,59,0) 100%);">
       <div style="position:absolute;top:0;left:8px;width:calc(38% - 8px);height:1px;background:linear-gradient(90deg,#EF553B,rgba(239,85,59,0));"></div>
       <div style="position:absolute;bottom:0;left:8px;width:calc(38% - 8px);height:1px;background:linear-gradient(90deg,#EF553B,rgba(239,85,59,0));"></div>
-      <div style="font-size:clamp(1.35rem,3.2vw,1.75rem);font-weight:700;line-height:1.35;margin-bottom:0.65rem;">你每個月都有供強積金，但你知道這些錢去了哪裏嗎？</div>
+      <div class="beginner-hero-title" style="font-size:clamp(1.35rem,3.2vw,1.75rem);font-weight:700;line-height:1.35;margin-bottom:0.65rem;">你每個月都有供強積金，但你知道這些錢去了哪裏嗎？</div>
       <div style="font-size:1rem;line-height:1.75;opacity:0.92;">強積金不是銀行存款，而是你和僱主每月供款，再交由基金投資。基金賺錢，你的帳戶價值會上升；基金虧損，帳戶價值也會下跌。同時，基金每年會收取費用，收費愈高，長遠被蠶食的金額愈多。用 3 分鐘，看看你的強積金目前是什麼狀況。</div>
     </div>
     """, unsafe_allow_html=True)
