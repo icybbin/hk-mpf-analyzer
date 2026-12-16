@@ -528,7 +528,9 @@ with tab1:
     fig1.add_trace(go.Scatter(x=df_sim["年數"], y=df_sim[col_a], name=col_a, fill='tonexty', fillcolor='rgba(239,85,59,0.2)', line=dict(color="#EF553B", width=3)))
     fig1.add_trace(go.Scatter(x=df_sim["年數"], y=df_sim["累計投入本金"], name="累計投入本金", line=dict(color="#636EFA", dash="dash")))
     fig1.update_layout(xaxis_title="年數", yaxis_title="資產總值 (HK$)", hovermode="x unified", legend=dict(orientation="h", y=1.1))
-    st.plotly_chart(fig1, use_container_width=True)
+    fig1.update_xaxes(fixedrange=True)
+    fig1.update_yaxes(fixedrange=True)
+    st.plotly_chart(fig1, use_container_width=True, config={"displayModeBar": False})
 
     st.divider()
     st.subheader("跨受託人多基金同台複利對比（最多可選5隻）")
@@ -599,7 +601,9 @@ with tab1:
             hovermode="x unified",
             legend=dict(orientation="h", y=-0.22)
         )
-        st.plotly_chart(fig_pk, use_container_width=True)
+        fig_pk.update_xaxes(fixedrange=True)
+        fig_pk.update_yaxes(fixedrange=True)
+        st.plotly_chart(fig_pk, use_container_width=True, config={"displayModeBar": False})
 
         pk_summary_df = pd.DataFrame(summary_rows).sort_values(f"{years}年後預計總值(HK$)", ascending=False)
         st.dataframe(pk_summary_df, use_container_width=True, hide_index=True)
@@ -806,7 +810,9 @@ with tab3:
                         xanchor="center", yanchor="middle"
                      )
                      fig_g.update_layout(height=210, margin=dict(l=15, r=15, t=58, b=10))
-                     st.plotly_chart(fig_g, use_container_width=True)
+                     fig_g.update_xaxes(fixedrange=True)
+                     fig_g.update_yaxes(fixedrange=True)
+                     st.plotly_chart(fig_g, use_container_width=True, config={"displayModeBar": False})
 
 
         # 3. 過去1年收市走勢及200天移動平均線
@@ -822,7 +828,9 @@ with tab3:
                 fig_line.add_trace(go.Scatter(x=hist_df.index, y=hist_df["Close"], name="每日收市價／點數", line=dict(color="#457B9D", width=2.5)))
                 fig_line.add_trace(go.Scatter(x=hist_df.index, y=hist_df["200天移動平均線"], name="200天移動平均線（長線趨勢參考）", line=dict(color="#E76F51", width=2, dash="dash")))
                 fig_line.update_layout(height=300, margin=dict(l=10, r=10, t=20, b=10), hovermode="x unified", legend=dict(orientation="h", y=1.12))
-                st.plotly_chart(fig_line, use_container_width=True)
+                fig_line.update_xaxes(fixedrange=True)
+                fig_line.update_yaxes(fixedrange=True)
+                st.plotly_chart(fig_line, use_container_width=True, config={"displayModeBar": False})
 
         # 4. 系統提示 + 應對策略參考表
         vix_val = mkt_data.get("環球波幅 (VIX)", {}).get("price", 15)
@@ -907,7 +915,9 @@ with tab4:
         )
         fig_fer.update_traces(textposition="outside")
         fig_fer.update_layout(yaxis_title="", xaxis_title="平均 FER (%)")
-        st.plotly_chart(fig_fer, use_container_width=True)
+        fig_fer.update_xaxes(fixedrange=True)
+        fig_fer.update_yaxes(fixedrange=True)
+        st.plotly_chart(fig_fer, use_container_width=True, config={"displayModeBar": False})
 
     with col_chart2:
         fig_ret = px.bar(
@@ -918,7 +928,9 @@ with tab4:
         )
         fig_ret.update_traces(textposition="outside")
         fig_ret.update_layout(yaxis_title="", xaxis_title="平均 5 年年率化回報 (%)")
-        st.plotly_chart(fig_ret, use_container_width=True)
+        fig_ret.update_xaxes(fixedrange=True)
+        fig_ret.update_yaxes(fixedrange=True)
+        st.plotly_chart(fig_ret, use_container_width=True, config={"displayModeBar": False})
 
     sorted_summary = trustee_summary.sort_values("平均開支比率_FER")
     st.dataframe(
@@ -960,7 +972,9 @@ with tab4:
     fig2.update_layout(height=500)
     
     st.caption("💡 **看圖秘訣**：**左上角**（低開支 + 高回報）表現較具競爭力；**右下角**（高開支 + 低回報）則反映開支較高但回報落後。")
-    st.plotly_chart(fig2, use_container_width=True)
+    fig2.update_xaxes(fixedrange=True)
+    fig2.update_yaxes(fixedrange=True)
+    st.plotly_chart(fig2, use_container_width=True, config={"displayModeBar": False})
     st.dataframe(plot_df.drop(columns=["狀態"]).sort_values("5年年率化回報(%)", ascending=False), use_container_width=True, hide_index=True)
     
 # ================= 分頁 5：MPF 實戰百科與操作指南 =================
