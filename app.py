@@ -1,4 +1,5 @@
 import streamlit as st
+import streamlit.components.v1 as components
 import pandas as pd
 import plotly.graph_objects as go
 import plotly.express as px
@@ -193,12 +194,22 @@ def render_beginner():
     st.write("了解基本概念之後，可以前往專業版，查看你的基金收費是否偏高，以及與同類基金比較的結果。")
     def _go_pro():
         st.session_state["mpf_mode"]="專業版"
+        st.session_state["mpf_scroll_top"]=True
     st.button("👉 前往專業版分析我的基金",type="primary",on_click=_go_pro)
     st.caption("本頁只作教育和試算用途，不構成投資建議。")
 
 mode=st.radio("選擇模式",["入門版","專業版"],horizontal=True,key="mpf_mode",help="入門版：通俗科普＋3分鐘導覽；專業版：原有五大分析功能")
 if mode=="入門版":
     render_beginner(); st.stop()
+if st.session_state.pop("mpf_scroll_top",False):
+    components.html("""<script>
+    const scrollTop=()=>{try{const d=window.parent.document;
+      d.querySelectorAll('[data-testid="stAppViewContainer"],[data-testid="stMain"],section.main,.main').forEach(e=>{e.scrollTop=0;e.scrollTo&&e.scrollTo(0,0);});
+      if(d.documentElement)d.documentElement.scrollTop=0;
+      if(d.body)d.body.scrollTop=0;
+      window.parent.scrollTo(0,0);}catch(e){}};
+    [0,100,300,600,1000].forEach(t=>setTimeout(scrollTop,t));
+    </script>""",height=0)
 
 # 側邊欄最上方：官方真實數據導入區
 with st.sidebar:
