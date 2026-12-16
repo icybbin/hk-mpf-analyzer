@@ -152,7 +152,7 @@ st.html("""
         visibility: visible !important;
         opacity: 1;
         pointer-events: auto;
-        background-color: rgba(128, 128, 128, 0.12) !important;
+        background-color: rgba(128, 128, 128, 0.04) !important;
         border: 1px solid rgba(128, 128, 128, 0.55) !important;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12) !important;
         border-radius: 8px !important;
