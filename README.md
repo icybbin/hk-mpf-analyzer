@@ -17,7 +17,7 @@ In Hong Kong, the Mandatory Provident Fund (MPF) is one of the largest long-term
 
 This project was originally built **to help me evaluate the Manulife MPF scheme chosen by my current employer, along with other trustees' funds, and to plan my asset allocation**. Later, seeing that many friends and colleagues likewise knew little about MPF, I decided to turn it into a **free, open-source web tool combining data lookup, compounding simulations, portfolio rebalancing, market temperature, and practical education**, so anyone can see their MPF position clearly in seconds, on mobile or desktop.
 
-**Update*: Friends who tried the first version said it was too technical, and people who know nothing about MPF would find it hard to read. A beginner mode was therefore added as an educational entry point and opens by default; the professional mode's original five tabs, sidebar, and calculation logic are fully retained, switchable at the top of the page via "入門版／專業版" (Beginner / Professional). Beginner content is written entirely in written Chinese, readable without Cantonese; it is educational only, simulations are hypothetical scenarios, returns are not guaranteed, it does not constitute investment advice, and it never recommends buying any specific fund.
+***Update***: Friends who tried the first version said it was too technical, and people who know nothing about MPF would find it hard to read. A beginner mode was therefore added as an educational entry point and opens by default; the professional mode's original five tabs, sidebar, and calculation logic are fully retained, switchable at the top of the page via "入門版／專業版" (Beginner / Professional). Beginner content is written entirely in written Chinese, readable without Cantonese; it is educational only, simulations are hypothetical scenarios, returns are not guaranteed, it does not constitute investment advice, and it never recommends buying any specific fund.
 
 ---
 
@@ -143,7 +143,7 @@ streamlit run app.py
 
 這個專案最初是為了**方便我自己評估目前公司選擇的MPF計劃，及其他受託人基金、規劃資產配置**而開發；後來看到身邊許多朋友與同事同樣對MPF一知半解，便決定將它打造成一個**集「數據查詢、複利試算、組合重整、市場溫度、實際科普」於一體的免費開源網頁工具**，能夠讓大家在手機或電腦上都能一秒看清自己的強積金狀況。
 
-**更新*：由於初版朋友試用後反映内容太專業，對於完全不懂強積金的小白來説有一定的閲讀難度。因此新增入門版做科普入口，預設開啟；專業版原有五大分頁、側邊欄與試算邏輯完整保留，可在頁面頂部以「入門版／專業版」切換。入門版全部使用書面語，保證不懂廣東話也看得懂；內容只作教育說明，試算為假設情境，不保證回報，亦不構成投資建議，不推薦買入任何特定基金。
+***更新***：由於初版朋友試用後反映内容太專業，對於完全不懂強積金的小白來説有一定的閲讀難度。因此新增入門版做科普入口，預設開啟；專業版原有五大分頁、側邊欄與試算邏輯完整保留，可在頁面頂部以「入門版／專業版」切換。入門版全部使用書面語，保證不懂廣東話也看得懂；內容只作教育說明，試算為假設情境，不保證回報，亦不構成投資建議，不推薦買入任何特定基金。
 
 ---
 
