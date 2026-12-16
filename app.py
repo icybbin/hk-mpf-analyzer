@@ -215,7 +215,7 @@ def render_beginner():
     st.divider()
     st.subheader("02｜強積金運作原理")
     st.markdown("**你供款 5% ＋ 僱主供款 5% → 進入強積金帳戶 → 買入基金 → 基金投資股票／債券 → 帳戶價值隨市場升跌 → 65 歲後提取**")
-    st.markdown("**看懂這三件事，再決定要不要轉基金：**")
+    st.markdown("**影響你帳戶表現的三個關鍵：**")
     if years_left>20:
         third_title="距離退休愈遠，愈有時間消化波動"
         third_body=f"你距離 65 歲還有 {years_left} 年，屬於長線投資期，通常有較充裕的時間消化短期市場波動。"
@@ -235,7 +235,8 @@ def render_beginner():
         <div style="font-weight:700;line-height:1.45;margin-bottom:0.45rem;">短期下跌不等於要立即轉走</div>
         <div style="line-height:1.65;opacity:0.92;">轉換基金等同鎖定當時價格；頻繁追高殺低，反而容易錯過反彈。</div>
       </div>
-      <div style="flex:1 1 220px;border:1px solid rgba(239,85,59,0.55);border-radius:8px;padding:0.9rem 1rem;box-sizing:border-box;background:rgba(239,85,59,0.07);">
+      <div style="flex:1 1 220px;border:1px solid rgba(70,130,180,0.45);border-radius:8px;padding:0.9rem 1rem;box-sizing:border-box;background:rgba(70,130,180,0.08);">
+        <div style="display:inline-block;font-size:0.78rem;font-weight:700;line-height:1.3;color:#2f6f9f;background:rgba(70,130,180,0.14);border:1px solid rgba(70,130,180,0.35);border-radius:999px;padding:0.12rem 0.55rem;margin-bottom:0.5rem;">你的階段</div>
         <div style="font-weight:700;line-height:1.45;margin-bottom:0.45rem;">{third_title}</div>
         <div style="line-height:1.65;opacity:0.92;">{third_body}</div>
       </div>
