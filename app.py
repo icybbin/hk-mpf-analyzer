@@ -127,6 +127,9 @@ st.html("""
     [data-baseweb="tab-highlight"] {
         display: none !important;
     }
+    /* 隱藏開發者框架痕跡（Fork / GitHub / 浮動標記），保留側邊欄展開按鈕 */
+    [data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stStatusWidget"],
+    .stDeployButton, #MainMenu, footer {visibility: hidden !important; height: 0 !important;}
     /* 標亮左上角側邊欄展開按鈕 (>>)，讓手機用戶一眼看得到 */
     [data-testid="stSidebarCollapsedControl"] {
         background-color: rgba(239, 85, 59, 0.15) !important;
@@ -149,8 +152,8 @@ def render_beginner():
     with st.container(border=True):
         c1,c2=st.columns(2)
         with c1:
-            age=st.slider("1. 你的年齡是多少？",18,64,30)
-            salary=st.number_input("2. 你的月薪大約是多少？(HK$)",0,200000,20000,1000)
+            age=st.slider("1. 你的年齡是多少？",18,64,30,key="beginner_age")
+            salary=st.number_input("2. 你的月薪大約是多少？(HK$)",0,200000,20000,1000,key="beginner_salary")
         with c2:
             know_trustee=st.radio("3. 你知道自己使用哪一家受託人嗎？（即哪一家公司負責管理你的強積金）",["知道","不知道","不肯定"],index=None,horizontal=True)
             know_fund=st.radio("4. 你知道自己選擇了什麼基金嗎？",["知道","不知道","使用預設安排"],index=None,horizontal=True)
@@ -158,7 +161,7 @@ def render_beginner():
         monthly=min(salary,30000)*0.10 if salary>=7100 else min(salary,30000)*0.05
         st.success(f"你距離 65 歲還有 **{years_left} 年**；按月薪估算，你和僱主每月合共大約供款 **HK${monthly:,.0f}**（月薪 HK$30,000 或以上，合共供款上限為 HK$3,000；月薪低於 HK$7,100，僱員可免供款）。")
         if know_trustee=="知道":
-            st.success("第 3 題：你已知道受託人是哪一家，第一步已完成。之後查看基金和收費時，可直接登入該受託人或「積金易 eMPF」的帳戶核對。")
+            st.success("第 3 題：很好！知道自己的受託人是檢查的第一步。記下受託人名稱，稍後切換到專業版，即可在側邊欄選擇該受託人，直接比較其旗下基金的表現與收費；也可登入該受託人或「積金易 eMPF」帳戶核對結餘。")
         elif know_trustee=="不知道":
             st.warning("第 3 題：不知道受託人也很常見，很多人入職時由公司安排，之後便沒有再查看。建議先下載「積金易 eMPF」應用程式登入查看，或翻查公司入職文件／周年權益報表，確認受託人是哪一家，這是查看基金和收費的第一步。")
         elif know_trustee=="不肯定":
@@ -201,10 +204,20 @@ def render_beginner():
             r=(0.055-f/100)/12; n=(years_left if years is None else years)*12
             return bal*(1+r)**n + (monthly*((1+r)**n-1)/r if r else monthly*n)
         cur,low=fv(fee),fv(0.6)
-        m1,m2,m3=st.columns(3)
-        m1.metric(f"收費 {fee:.1f}% 預計金額",f"HK${cur:,.0f}")
-        m2.metric("收費 0.6% 預計金額",f"HK${low:,.0f}")
-        m3.metric("兩者相差",f"HK${abs(low-cur):,.0f}")
+        st.html(f"""
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0;">
+          <div style="flex:1 1 140px;border:1px solid rgba(128,128,128,.35);border-radius:10px;padding:12px;text-align:center;">
+            <div style="font-size:13px;opacity:.75;">收費 {fee:.1f}% 預計金額</div>
+            <div style="font-size:1.35rem;font-weight:700;color:#8a8a8a;">HK${cur:,.0f}</div>
+          </div>
+          <div style="flex:1 1 140px;border:1.5px solid #1a9e54;border-radius:10px;padding:12px;text-align:center;">
+            <div style="font-size:13px;opacity:.85;">收費 0.6% 預計金額</div>
+            <div style="font-size:1.35rem;font-weight:700;color:#1a9e54;">HK${low:,.0f}</div>
+          </div>
+        </div>
+        <div style="background:rgba(239,85,59,.12);border:1px solid rgba(239,85,59,.55);border-radius:10px;padding:10px;text-align:center;font-weight:700;">
+          長遠相差 HK${abs(low-cur):,.0f}
+        </div>""")
         yrs=list(range(years_left+1))
         fig=go.Figure()
         fig.add_trace(go.Scatter(x=yrs,y=[fv(fee,y) for y in yrs],mode="lines",name=f"收費 {fee:.1f}%"))
@@ -227,26 +240,32 @@ def render_beginner():
         st.progress(done/len(checks),text=f"已完成 {done} / {len(checks)} 項準備")
         if done==len(checks):
             st.success("你已完成全部準備，可以點擊下方按鈕進入專業版進行診斷。")
-        elif done>len(checks)/2:
-            st.info("你已具備大部分基礎資料，可以點擊下方按鈕進入專業版進行診斷；未完成項目可之後再補查。")
+        elif done>=4:
+            st.success("你已掌握超過一半的關鍵資料！現在點擊下方按鈕進入專業版，就可以直接對比你的基金表現與收費；未完成項目可之後再補查。")
         elif done>0:
             st.caption("逐項查清並勾選，完成過半後便具備進入專業版分析的基礎資料。")
     st.divider()
     st.subheader("05｜新手常見誤解")
-    faqs=[("強積金下跌了，是否應該立即轉去保守基金？","不一定。在低位轉出等於鎖定虧損；應先考慮距離退休還有多少年，以及原本的風險水平是否合理。"),
-          ("收費只是 1%，應該沒有什麼影響吧？","每年收取 1%、供款幾十年，在複利效應下可以相差幾十萬港元，上面的試算便可以看見。"),
-          ("過去回報最高的基金，是否就是最好？","不是。過去表現不代表將來，必須連同收費、風險和基金類型一併考慮。"),
-          ("公司已替我選好，我是否不用理會？","不是。帳戶裏的是你的退休金，至少應每年查看一次結餘、基金和收費。"),
-          ("年輕人是否一定要全部買股票基金？","不一定，要視乎你承受市場波動的能力；年輕人通常可承受較高風險，但不代表要把全部資金投入股票基金。"),
-          ("「半自由行」是什麼？","每年可把現職帳戶中僱員供款的部分，轉到其他受託人一次；舊公司的個人帳戶則可隨時整合。"),
-          ("轉工後，舊公司的強積金會自動轉走嗎？需要整合嗎？","不會自動合併。離開舊僱主後，舊帳戶一般會成為個人帳戶，資金不會被沒收；但帳戶散落多處容易忘記，也難以統一查看基金和收費。可考慮把舊個人帳戶整合到現有帳戶，整合前先比較收費和基金選擇。"),
-          ("什麼時候才可以提取強積金？離職後可以提取嗎？","一般須年滿 65 歲才可提取，離職本身不是提取理由。只有符合法定特定情況才可提早提取，例如年滿 60 歲提早退休並聲明不再受僱或自僱、永久離開香港等，申請時須提交證明文件。"),
-          ("怎樣判斷自己的組合風險是否合理？","可參考「預設投資策略」（DIS）的配置邏輯作為客觀基準：50 歲前較重股票以追求增長，50 歲後隨年齡增長自動逐年降低風險。把自己組合的股票比例與同年齡階段的 DIS 大致比較，便可初步判斷風險是否明顯偏高或偏低；這只是參考，不構成投資建議。")]
+    faqs=[
+          ('強積金下跌了，是否應該立即轉去保守基金？','不一定。在低位轉出等於鎖定虧損；應先考慮距離退休還有多少年，以及原本的風險水平是否合理。'),
+          ('收費只是 1%，應該沒有什麼影響吧？','每年收取 1%、供款幾十年，在複利效應下可以相差幾十萬港元，上面的試算便可以看見。'),
+          ('轉工後，舊公司的強積金會自動轉走嗎？需要整合嗎？','不會自動合併。離開舊僱主後，舊帳戶一般會成為個人帳戶，資金不會被沒收；但帳戶散落多處容易忘記，也難以統一查看基金和收費。可考慮把舊個人帳戶整合到現有帳戶，整合前先比較收費和基金選擇。'),
+          ('怎樣判斷自己的組合風險是否合理？','可參考「預設投資策略」（DIS）的配置邏輯作為客觀基準：50 歲前較重股票以追求增長，50 歲後隨年齡增長自動逐年降低風險。把自己組合的股票比例與同年齡階段的 DIS 大致比較，便可初步判斷風險是否明顯偏高或偏低；這只是參考，不構成投資建議。'),
+          ('過去回報最高的基金，是否就是最好？','不是。過去表現不代表將來，必須連同收費、風險和基金類型一併考慮。'),
+          ('公司已替我選好，我是否不用理會？','不是。帳戶裏的是你的退休金，至少應每年查看一次結餘、基金和收費。'),
+          ('年輕人是否一定要全部買股票基金？','不一定，要視乎你承受市場波動的能力；年輕人通常可承受較高風險，但不代表要把全部資金投入股票基金。'),
+          ('「半自由行」是什麼？','每年可把現職帳戶中僱員供款的部分，轉到其他受託人一次；舊公司的個人帳戶則可隨時整合。'),
+          ('什麼時候才可以提取強積金？離職後可以提取嗎？','一般須年滿 65 歲才可提取，離職本身不是提取理由。只有符合法定特定情況才可提早提取，例如年滿 60 歲提早退休並聲明不再受僱或自僱、永久離開香港等，申請時須提交證明文件。')]
     for q,a in faqs:
         with st.expander(q): st.write(a)
+    st.caption("補充：除了每月強制供款，香港亦有「可扣稅自願性供款（TVC）」，可用作退休儲蓄並申請稅務扣除，可按個人需要再深入了解。")
     st.divider()
     st.write("了解基本概念之後，可以前往專業版，查看你的基金收費是否偏高，以及與同類基金比較的結果。")
     def _go_pro():
+        st.session_state["pro_initial_bal"]=int(bal)
+        st.session_state["pro_monthly_pmt"]=int(round(monthly))
+        st.session_state["pro_current_age"]=int(age)
+        st.session_state["mpf_carried"]=True
         st.session_state["mpf_mode"]="專業版"
         st.session_state["mpf_scroll_top"]=True
     st.button("👉 前往專業版分析我的基金",type="primary",on_click=_go_pro)
@@ -304,19 +323,24 @@ else:
 with st.sidebar:
     st.divider()
     st.header(" 1. 你的個人 MPF 概況")
+    if st.session_state.get("mpf_carried"):
+        st.success("已自動帶入你在入門版填寫的年齡、每月供款與結餘，可在此直接修改。")
+    st.session_state.setdefault("pro_initial_bal",30000)
+    st.session_state.setdefault("pro_monthly_pmt",3000)
+    st.session_state.setdefault("pro_current_age",30)
     initial_bal = st.number_input(
         "現有MPF總結餘 (HK$)",
-        min_value=0, value=30000, step=5000,
+        min_value=0, step=5000, key="pro_initial_bal",
         help="請輸入你目前所有強積金帳戶（包括現職供款帳戶及舊公司個人帳戶）的總結餘。"
     )
     monthly_pmt = st.number_input(
         "每月總供款（僱主+僱員 HK$）",
-        min_value=0, value=3000, step=500,
+        min_value=0, step=500, key="pro_monthly_pmt",
         help="僱主與僱員各供有關入息的5%；月入HK$30,000或以上，雙方各自上限為HK$1,500（合共每月HK$3,000）。"
     )
     current_age = st.slider(
         "你目前的年齡",
-        min_value=18, max_value=64, value=30, step=1,
+        min_value=18, max_value=64, step=1, key="pro_current_age",
         help="根據香港強積金法例，一般須年滿65歲才可提取強積金。系統會自動以「65 歲 - 目前年齡」計算剩餘滾存年期。"
     )
     years = 65 - current_age
