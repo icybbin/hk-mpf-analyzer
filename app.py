@@ -398,7 +398,7 @@ def render_beginner():
             st.success("你已掌握超過一半的關鍵資料！現在點擊下方按鈕進入專業版，就可以直接對比你的基金表現與收費；未完成項目可之後再補查。")
         elif done>0:
             st.caption("逐項查清並勾選，完成過半後便具備進入專業版分析的基礎資料。")
-    st.markdown('<hr class="beginner-divider"><h3 class="beginner-section-title">05｜新手常見誤解</h3>', unsafe_allow_html=True)
+    st.markdown('<hr class="beginner-divider"><h3 class="beginner-section-title">05｜新手常見誤區</h3>', unsafe_allow_html=True)
     faqs=[
           ('強積金下跌了，是否應該立即轉去保守基金？','不一定。在低位轉出等於鎖定虧損；應先考慮距離退休還有多少年，以及原本的風險水平是否合理。'),
           ('收費只是 1%，應該沒有什麼影響吧？','每年收取 1%、供款幾十年，在複利效應下可以相差幾十萬港元，上面的試算便可以看見。'),
