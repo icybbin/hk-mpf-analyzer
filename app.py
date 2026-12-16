@@ -19,7 +19,7 @@ st.html("""
     @media (min-width: 769px) {
         /* 1. 調整電腦版主標題大小與上下間距 */
         h1 {
-            font-size: 2.4rem !important;
+            font-size: 2.8rem !important;
             padding-bottom: 0.5rem !important;
         }
         /* 2. 調整電腦版頁面左右留白與頂部高度 */
@@ -42,7 +42,7 @@ st.html("""
     @media (max-width: 768px) {
         /* 1. 縮小頂部網頁主標題，避免在手機上折成三行 */
         h1 {
-            font-size: 1.3rem !important;
+            font-size: 1.6rem !important;
             line-height: 1.3 !important;
             text-wrap: balance !important;
         }
@@ -50,7 +50,7 @@ st.html("""
         h2, h3 {
             font-size: 1.15rem !important;
         }
-        /* 入門版開頭標題細過主標題 (1.3rem) */
+        /* 入門版開頭標題細過主標題 (1.6rem) */
         .beginner-hero-title {
             font-size: 1.1rem !important;
         }
