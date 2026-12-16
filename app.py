@@ -145,20 +145,21 @@ st.html("""
         background: transparent !important;
         pointer-events: none !important;
     }
-    /* 恢復並標亮左上角側邊欄展開按鈕 (>>)，讓手機用戶一眼看得到、撳得到 */
+    /* 左上角側邊欄展開按鈕 (>>)：低調樣式（無紅框），下滑隱藏、上滑出現（JS 控制） */
     [data-testid="stSidebarCollapsedControl"],
     [data-testid="stExpandSidebarButton"],
     [data-testid="collapsedControl"] {
         visibility: visible !important;
-        opacity: 1 !important;
-        pointer-events: auto !important;
-        background-color: rgba(239, 85, 59, 0.15) !important;
-        border: 1.5px solid #EF553B !important;
+        opacity: 1;
+        pointer-events: auto;
+        background-color: rgba(128, 128, 128, 0.12) !important;
+        border: none !important;
         border-radius: 8px !important;
         padding: 2px 6px !important;
         margin-top: 4px !important;
         margin-left: 4px !important;
         z-index: 1000001 !important;
+        transition: opacity 0.25s ease, transform 0.25s ease !important;
     }
 </style>
 """)
@@ -316,6 +317,34 @@ if st.session_state.pop("mpf_scroll_top",False):
       window.parent.scrollTo(0,0);}catch(e){}};
     [0,100,300,600,1000].forEach(t=>setTimeout(scrollTop,t));
     </script>""",height=0)
+
+# 側邊欄展開按鈕 (>>)：下滑隱藏、上滑出現（接近頂部時顯示）
+components.html("""<script>
+(function(){try{
+  const w=window.parent, d=w.document;
+  if(w.__mpfSidebarBtnHandler) d.removeEventListener('scroll',w.__mpfSidebarBtnHandler,true);
+  if(w.__mpfSidebarBtnTimer) clearInterval(w.__mpfSidebarBtnTimer);
+  let lastY=0, hidden=false;
+  const btn=()=>d.querySelector('[data-testid="stSidebarCollapsedControl"],[data-testid="stExpandSidebarButton"],[data-testid="collapsedControl"]');
+  const apply=()=>{const b=btn(); if(!b) return;
+    b.style.setProperty('opacity',hidden?'0':'1','important');
+    b.style.setProperty('transform',hidden?'translateY(-160%)':'translateY(0)','important');
+    b.style.setProperty('pointer-events',hidden?'none':'auto','important');};
+  const handler=(e)=>{let y=0; const t=e.target;
+    const isMain=t===d||t===d.documentElement||t===d.body||(t&&t.matches&&t.matches('[data-testid="stAppViewContainer"],[data-testid="stMain"],section.main,.main'));
+    if(!isMain) return;
+    if(t&&typeof t.scrollTop==='number') y=t.scrollTop;
+    else y=w.scrollY||d.documentElement.scrollTop||0;
+    if(y<80){hidden=false; lastY=y;}
+    else if(y>lastY+5){hidden=true; lastY=y;}
+    else if(y<lastY-5){hidden=false; lastY=y;}
+    apply();};
+  w.__mpfSidebarBtnHandler=handler;
+  d.addEventListener('scroll',handler,true);
+  w.__mpfSidebarBtnTimer=setInterval(apply,600);
+  apply();
+}catch(e){}})();
+</script>""",height=0)
 
 # 側邊欄最上方：官方真實數據導入區
 with st.sidebar:
