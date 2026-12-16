@@ -255,36 +255,36 @@ def render_beginner():
     with tab_funds:
         st.markdown("**我的錢買了什麼？**")
         st.markdown("""
-        <table style="width:100%;border-collapse:collapse;margin:0.25rem 0 1rem 0;">
+        <table style="width:100%;border-collapse:collapse;margin:0.25rem 0 0.75rem 0;font-size:0.88rem;line-height:1.45;">
           <thead>
             <tr>
-              <th style="text-align:left;font-weight:700;color:#000;background:#f0f2f6;border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">基金種類</th>
-              <th style="text-align:left;font-weight:700;color:#000;background:#f0f2f6;border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">通俗說明</th>
+              <th style="text-align:left;font-weight:700;color:#000;background:#f0f2f6;border:1px solid rgba(128,128,128,0.35);padding:0.38rem 0.6rem;">基金種類</th>
+              <th style="text-align:left;font-weight:700;color:#000;background:#f0f2f6;border:1px solid rgba(128,128,128,0.35);padding:0.38rem 0.6rem;">通俗說明</th>
             </tr>
           </thead>
           <tbody>
-            <tr><td style="border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">股票基金</td><td style="border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">主要買股票，長遠增長潛力較高，短期波幅較大</td></tr>
-            <tr><td style="border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">混合資產基金</td><td style="border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">股票加債券，風險和回報介乎兩者之間</td></tr>
-            <tr><td style="border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">債券基金</td><td style="border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">主要買債券，通常較穩定，長遠增長較慢</td></tr>
-            <tr><td style="border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">保守／貨幣市場基金</td><td style="border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">波幅較低，但回報可能追不上通脹</td></tr>
-            <tr><td style="border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">預設投資策略（DIS）</td><td style="border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">不清楚如何選擇時的預設安排，年齡愈大，風險自動逐步降低</td></tr>
+            <tr><td style="border:1px solid rgba(128,128,128,0.35);padding:0.38rem 0.6rem;">股票基金</td><td style="border:1px solid rgba(128,128,128,0.35);padding:0.38rem 0.6rem;">主要買股票，長遠增長潛力較高，短期波幅較大</td></tr>
+            <tr><td style="border:1px solid rgba(128,128,128,0.35);padding:0.38rem 0.6rem;">混合資產基金</td><td style="border:1px solid rgba(128,128,128,0.35);padding:0.38rem 0.6rem;">股票加債券，風險和回報介乎兩者之間</td></tr>
+            <tr><td style="border:1px solid rgba(128,128,128,0.35);padding:0.38rem 0.6rem;">債券基金</td><td style="border:1px solid rgba(128,128,128,0.35);padding:0.38rem 0.6rem;">主要買債券，通常較穩定，長遠增長較慢</td></tr>
+            <tr><td style="border:1px solid rgba(128,128,128,0.35);padding:0.38rem 0.6rem;">保守／貨幣市場基金</td><td style="border:1px solid rgba(128,128,128,0.35);padding:0.38rem 0.6rem;">波幅較低，但回報可能追不上通脹</td></tr>
+            <tr><td style="border:1px solid rgba(128,128,128,0.35);padding:0.38rem 0.6rem;">預設投資策略（DIS）</td><td style="border:1px solid rgba(128,128,128,0.35);padding:0.38rem 0.6rem;">不清楚如何選擇時的預設安排，年齡愈大，風險自動逐步降低</td></tr>
           </tbody>
         </table>
         """, unsafe_allow_html=True)
     with tab_terms:
         st.markdown("**核心投資名詞**")
         st.markdown("""
-        <table style="width:100%;border-collapse:collapse;margin:0.25rem 0 1rem 0;">
+        <table style="width:100%;border-collapse:collapse;margin:0.25rem 0 0.75rem 0;font-size:0.88rem;line-height:1.45;">
           <thead>
             <tr>
-              <th style="text-align:left;font-weight:700;color:#000;background:#f0f2f6;border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">專業名稱</th>
-              <th style="text-align:left;font-weight:700;color:#000;background:#f0f2f6;border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">通俗說明</th>
+              <th style="text-align:left;font-weight:700;color:#000;background:#f0f2f6;border:1px solid rgba(128,128,128,0.35);padding:0.38rem 0.6rem;">專業名稱</th>
+              <th style="text-align:left;font-weight:700;color:#000;background:#f0f2f6;border:1px solid rgba(128,128,128,0.35);padding:0.38rem 0.6rem;">通俗說明</th>
             </tr>
           </thead>
           <tbody>
-            <tr><td style="border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">基金開支比率（FER）</td><td style="border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">每年由基金資產扣除的總費用，即基金每年收取的管理成本</td></tr>
-            <tr><td style="border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">年率化回報</td><td style="border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">把多年回報攤分為平均每年大約賺多少，不代表每年都一樣</td></tr>
-            <tr><td style="border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">組合重整</td><td style="border:1px solid rgba(128,128,128,0.35);padding:0.55rem 0.75rem;">把不同基金的比例調整回你希望的分配</td></tr>
+            <tr><td style="border:1px solid rgba(128,128,128,0.35);padding:0.38rem 0.6rem;">基金開支比率（FER）</td><td style="border:1px solid rgba(128,128,128,0.35);padding:0.38rem 0.6rem;">每年由基金資產扣除的總費用，即基金每年收取的管理成本</td></tr>
+            <tr><td style="border:1px solid rgba(128,128,128,0.35);padding:0.38rem 0.6rem;">年率化回報</td><td style="border:1px solid rgba(128,128,128,0.35);padding:0.38rem 0.6rem;">把多年回報攤分為平均每年大約賺多少，不代表每年都一樣</td></tr>
+            <tr><td style="border:1px solid rgba(128,128,128,0.35);padding:0.38rem 0.6rem;">組合重整</td><td style="border:1px solid rgba(128,128,128,0.35);padding:0.38rem 0.6rem;">把不同基金的比例調整回你希望的分配</td></tr>
           </tbody>
         </table>
         """, unsafe_allow_html=True)
