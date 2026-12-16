@@ -154,12 +154,23 @@ def render_beginner():
         with c1:
             age=st.slider("1. 你的年齡是多少？",18,64,30,key="beginner_age")
             salary=st.number_input("2. 你的月薪大約是多少？(HK$)",0,200000,20000,1000,key="beginner_salary")
+            self_employed=st.checkbox("我是自僱人士（只須自行供款 5%，無僱主供款）",key="beginner_self_employed")
         with c2:
             know_trustee=st.radio("3. 你知道自己使用哪一家受託人嗎？（即哪一家公司負責管理你的強積金）",["知道","不知道","不肯定"],index=None,horizontal=True)
             know_fund=st.radio("4. 你知道自己選擇了什麼基金嗎？",["知道","不知道","使用預設安排"],index=None,horizontal=True)
         years_left=65-age
-        monthly=min(salary,30000)*0.10 if salary>=7100 else min(salary,30000)*0.05
-        st.success(f"你距離 65 歲還有 **{years_left} 年**；按月薪估算，你和僱主每月合共大約供款 **HK${monthly:,.0f}**（月薪 HK$30,000 或以上，合共供款上限為 HK$3,000；月薪低於 HK$7,100，僱員可免供款）。")
+        if salary==0:
+            monthly=0
+        elif self_employed:
+            monthly=min(salary,30000)*0.05 if salary>=7100 else 0
+        else:
+            monthly=min(salary,30000)*0.10 if salary>=7100 else min(salary,30000)*0.05
+        if salary==0:
+            st.success(f"你距離 65 歲還有 **{years_left} 年**。目前月薪為 HK$0，無須作強制性供款；但你過往累積的強積金個人帳戶仍會繼續投資滾存並扣除基金費用，你仍可隨時檢視組合或作自願性供款。")
+        elif self_employed:
+            st.success(f"你距離 65 歲還有 **{years_left} 年**；按月入估算，你每月自行供款大約 **HK${monthly:,.0f}**（自僱人士只須自行供款 5%，無僱主供款；月入 HK$30,000 或以上，供款上限為 HK$1,500；月入低於 HK$7,100，可免供款）。")
+        else:
+            st.success(f"你距離 65 歲還有 **{years_left} 年**；按月薪估算，你和僱主每月合共大約供款 **HK${monthly:,.0f}**（月薪 HK$30,000 或以上，合共供款上限為 HK$3,000；月薪低於 HK$7,100，僱員可免供款）。")
         if know_trustee=="知道":
             st.success("第 3 題：很好！知道自己的受託人是檢查的第一步。記下受託人名稱，稍後切換到專業版，即可在側邊欄選擇該受託人，直接比較其旗下基金的表現與收費；也可登入該受託人或「積金易 eMPF」帳戶核對結餘。")
         elif know_trustee=="不知道":
@@ -192,14 +203,15 @@ def render_beginner():
     st.subheader("03｜為什麼收費這麼重要")
     with st.container(border=True):
         st.write("收費不是一次過扣除，而是每年慢慢扣除，所以很多人平時完全察覺不到。調整以下數字，看看收費高低在長遠會相差多少：")
-        suggested_bal=int(round(monthly*12*max(age-22,0)*0.7/10000)*10000)
+        suggested_bal=int(round(monthly*12*max(age-22,0)*0.7/10000)*10000) if monthly else int(st.session_state.get("beginner_bal",30000))
         if "beginner_bal" not in st.session_state or st.session_state.get("beginner_bal_suggested")==st.session_state.get("beginner_bal"):
             st.session_state["beginner_bal"]=suggested_bal
         st.session_state["beginner_bal_suggested"]=suggested_bal
         bal=st.number_input("你目前的帳戶結餘大約是多少？(HK$)",0,10000000,step=5000,key="beginner_bal",
                             help="預設結餘會按你的年齡和每月供款粗略估算，方便示範；請改為你帳戶的實際結餘。")
         fee=st.slider("你的基金每年收費大約是多少？(%)",0.2,2.5,1.2,0.1)
-        st.info(f"以下試算已自動連動你上方的設定：年齡 {age} 歲，距離 65 歲還有 {years_left} 年；每月合共供款 HK${monthly:,.0f}；目前結餘 HK${bal:,.0f}。年齡愈輕、供款年期愈長，收費差距經複利累積後會愈大。")
+        contrib_label="每月自行供款" if self_employed else "每月合共供款"
+        st.info(f"以下試算已自動連動你上方的設定：年齡 {age} 歲，距離 65 歲還有 {years_left} 年；{contrib_label} HK${monthly:,.0f}；目前結餘 HK${bal:,.0f}。年齡愈輕、供款年期愈長，收費差距經複利累積後會愈大。")
         def fv(f,years=None):
             r=(0.055-f/100)/12; n=(years_left if years is None else years)*12
             return bal*(1+r)**n + (monthly*((1+r)**n-1)/r if r else monthly*n)
@@ -255,10 +267,10 @@ def render_beginner():
           ('公司已替我選好，我是否不用理會？','不是。帳戶裏的是你的退休金，至少應每年查看一次結餘、基金和收費。'),
           ('年輕人是否一定要全部買股票基金？','不一定，要視乎你承受市場波動的能力；年輕人通常可承受較高風險，但不代表要把全部資金投入股票基金。'),
           ('「半自由行」是什麼？','每年可把現職帳戶中僱員供款的部分，轉到其他受託人一次；舊公司的個人帳戶則可隨時整合。'),
-          ('什麼時候才可以提取強積金？離職後可以提取嗎？','一般須年滿 65 歲才可提取，離職本身不是提取理由。只有符合法定特定情況才可提早提取，例如年滿 60 歲提早退休並聲明不再受僱或自僱、永久離開香港等，申請時須提交證明文件。')]
+          ('什麼時候才可以提取強積金？離職後可以提取嗎？','一般須年滿 65 歲才可提取，離職本身不是提取理由。只有符合法定特定情況才可提早提取，例如年滿 60 歲提早退休並聲明不再受僱或自僱、永久離開香港等，申請時須提交證明文件。'),
+          ('無業、自僱人士或想額外儲蓄（TVC），強積金應該怎樣處理？','- **無業／轉工空窗期：**無須作強制性供款，但現有帳戶不會停止運作，仍會隨市場升跌及每年扣除基金費用；你依然可以登入「積金易 eMPF」整合帳戶或轉換基金。\n- **自僱人士：**年滿 18 歲至未滿 65 歲的自僱人士仍須參與強積金，按入息自行供款 5%，無僱主供款，並設有供款上下限（月入低於 HK$7,100 可免供款；月入 HK$30,000 或以上，供款上限為 HK$1,500）。\n- **額外供款／TVC：**如想增加退休儲蓄，可開立「可扣稅自願性供款（TVC）」帳戶，同樣須待年滿 65 歲或符合特定情況方可提取；有應課稅入息者，每年最高可享 HK$60,000 扣稅額（與合資格延期年金共用上限）。如不需要扣稅但想保留提取彈性，則可留意一般自願性供款（VC）。')]
     for q,a in faqs:
         with st.expander(q): st.write(a)
-    st.caption("補充：除了每月強制供款，香港亦有「可扣稅自願性供款（TVC）」，可用作退休儲蓄並申請稅務扣除，可按個人需要再深入了解。")
     st.divider()
     st.write("了解基本概念之後，可以前往專業版，查看你的基金收費是否偏高，以及與同類基金比較的結果。")
     def _go_pro():
