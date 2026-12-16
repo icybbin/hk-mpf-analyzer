@@ -127,17 +127,38 @@ st.html("""
     [data-baseweb="tab-highlight"] {
         display: none !important;
     }
-    /* 隱藏開發者框架痕跡（Fork / GitHub / 浮動標記），保留側邊欄展開按鈕 */
-    [data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stStatusWidget"],
-    .stDeployButton, #MainMenu, footer {visibility: hidden !important; height: 0 !important;}
-    /* 標亮左上角側邊欄展開按鈕 (>>)，讓手機用戶一眼看得到 */
-    [data-testid="stSidebarCollapsedControl"] {
+    /* 隱藏開發者框架痕跡（Fork / GitHub / Deploy / 主選單），但唔好成個 header/toolbar 隱藏：
+       側邊欄展開按鈕 (>>) 住喺 header 入面，成個隱藏會連展開按鈕一齊消失（手機版尤其明顯）。
+       只隱藏工具列入面嘅操作元素，保留含展開按鈕嘅部分。 */
+    [data-testid="stDecoration"], [data-testid="stStatusWidget"],
+    [data-testid="stToolbarActions"], [data-testid="stAppDeployButton"],
+    .stDeployButton, #MainMenu, [data-testid="stMainMenu"], footer {
+        display: none !important;
+    }
+    /* toolbar 其他子元素（Fork / GitHub 等圖示）一律隱藏，唯獨保留側邊欄展開按鈕 */
+    [data-testid="stToolbar"] > *:not([data-testid="stSidebarCollapsedControl"]):not([data-testid="stExpandSidebarButton"]):not([data-testid="collapsedControl"]):not(:has([data-testid="stSidebarCollapsedControl"])):not(:has([data-testid="stExpandSidebarButton"])):not(:has([data-testid="collapsedControl"])) {
+        display: none !important;
+    }
+    /* header / toolbar 本身保持可見但透明、唔擋點擊，展開按鈕先至接收點擊 */
+    header[data-testid="stHeader"], [data-testid="stToolbar"] {
+        visibility: visible !important;
+        background: transparent !important;
+        pointer-events: none !important;
+    }
+    /* 恢復並標亮左上角側邊欄展開按鈕 (>>)，讓手機用戶一眼看得到、撳得到 */
+    [data-testid="stSidebarCollapsedControl"],
+    [data-testid="stExpandSidebarButton"],
+    [data-testid="collapsedControl"] {
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
         background-color: rgba(239, 85, 59, 0.15) !important;
         border: 1.5px solid #EF553B !important;
         border-radius: 8px !important;
         padding: 2px 6px !important;
         margin-top: 4px !important;
         margin-left: 4px !important;
+        z-index: 1000001 !important;
     }
 </style>
 """)
