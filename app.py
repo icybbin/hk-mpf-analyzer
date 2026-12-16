@@ -257,6 +257,7 @@ def render_beginner():
     </style>
     <div class="beginner-flow">{flow_html}</div>
     """,unsafe_allow_html=True)
+    st.markdown("**行業計劃**：飲食業及建造業員工流動性較高，設有專為這兩個行業而設的行業計劃。臨時僱員在同一行業轉工時，如新舊僱主參加同一個行業計劃，便無須轉換計劃或重新開立帳戶，可繼續在同一帳戶累積供款。")
     st.markdown("**影響你帳戶表現的三個關鍵：**")
     if years_left>20:
         third_title="距離退休愈遠，愈有時間消化波動"
